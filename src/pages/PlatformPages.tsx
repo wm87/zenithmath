@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
+import { appPath } from '../appPaths';
 
 function PageIntro({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
@@ -36,17 +37,17 @@ export function HelpPage() {
       <section className="zm-page-section" aria-labelledby="help-modules-title">
         <h2 id="help-modules-title">Arbeitsräume</h2>
         <div className="zm-help-links">
-          <a href="/modules/matrices"><strong>Lineare Algebra</strong><span>Matrizen, lineare Gleichungssysteme und Verifikation</span></a>
-          <a href="/modules/geometry"><strong>Geometrie & Analysis</strong><span>Konstruktionen, Graphen, CAS und Tabellen</span></a>
-          <a href="/modules/statistics"><strong>Stochastik & Datenanalyse</strong><span>Deskription, Verteilungen, Inferenz und Regression</span></a>
-          <a href="/modules/number-theory"><strong>Zahlentheorie</strong><span>ggT/kgV, Primzahlen, Faktorisierung, Modulo und Sieb</span></a>
-          <a href="/modules/vector-geometry"><strong>Vektorgeometrie</strong><span>Vektorrechnung, Geraden und Ebenen im 3D-Raum</span></a>
+          <a href={appPath('/modules/matrices')}><strong>Lineare Algebra</strong><span>Matrizen, lineare Gleichungssysteme und Verifikation</span></a>
+          <a href={appPath('/modules/geometry')}><strong>Geometrie & Analysis</strong><span>Konstruktionen, Graphen, CAS und Tabellen</span></a>
+          <a href={appPath('/modules/statistics')}><strong>Stochastik & Datenanalyse</strong><span>Deskription, Verteilungen, Inferenz und Regression</span></a>
+          <a href={appPath('/modules/number-theory')}><strong>Zahlentheorie</strong><span>ggT/kgV, Primzahlen, Faktorisierung, Modulo und Sieb</span></a>
+          <a href={appPath('/modules/vector-geometry')}><strong>Vektorgeometrie</strong><span>Vektorrechnung, Geraden und Ebenen im 3D-Raum</span></a>
         </div>
       </section>
       <section className="zm-page-section" aria-labelledby="help-data-title">
         <h2 id="help-data-title">Daten und Genauigkeit</h2>
         <p>Die neuen Zahlentheorie- und Vektorgeometrie-Berechnungen laufen lokal im Browser. Andere Arbeitsräume können lokale Speicherung oder gleich-origin Backend-Funktionen nutzen. Gleitkommarechnungen haben endliche Genauigkeit, und Resultate ersetzen keine unabhängige Prüfung für sicherheitskritische Aufgaben.</p>
-        <p>Ein Fehler oder eine Idee? Nutze den <a href="/feedback">Feedbackbereich</a>. Öffentliche Issue-Berichte dürfen keine Zugangsdaten, personenbezogenen oder vertraulichen Inhalte enthalten.</p>
+        <p>Ein Fehler oder eine Idee? Nutze den <a href={appPath('/feedback')}>Feedbackbereich</a>. Öffentliche Issue-Berichte dürfen keine Zugangsdaten, personenbezogenen oder vertraulichen Inhalte enthalten.</p>
       </section>
     </>
   );

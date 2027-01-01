@@ -11,6 +11,7 @@
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Node.js 26](https://img.shields.io/badge/Node.js-26-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![CI](https://github.com/wm87/zenithmath/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/zenithmath/actions/workflows/ci.yml)
 
 </div>
 
@@ -19,7 +20,7 @@ ZenithMath bündelt fünf mathematische Arbeitsräume in einer responsiven Weban
 > [!IMPORTANT]
 > ZenithMath ist ein unabhängiges Entwicklungsprojekt. Es ist weder eine zertifizierte wissenschaftliche Rechenumgebung noch eine geprüfte Industrie-, Medizin- oder Behördensoftware. Die Rechtstexte sind Demoentwürfe mit fiktiven Angaben.
 
-**Projekt:** [wm87/zenithmath](https://github.com/wm87/zenithmath) · **Lizenz:** derzeit keine Lizenzdatei · **Sprache der Oberfläche:** Deutsch
+**Projekt:** [wm87/zenithmath](https://github.com/wm87/zenithmath) · **Live-Demo:** [GitHub Pages](https://wm87.github.io/zenithmath/) · **Lizenz:** derzeit keine Lizenzdatei · **Sprache der Oberfläche:** Deutsch
 
 ## Inhalt
 
@@ -95,6 +96,10 @@ docker compose down
 ```
 
 Persistente Volumes enthalten unter anderem Audit-Schlüssel, Audit-Log und gespeicherte Kursräume. `docker compose down -v` löscht diese Daten unwiderruflich. Vor dem Löschen müssen benötigte Daten gesichert und die Wiederherstellung geprüft werden.
+
+## GitHub Pages
+
+Die [öffentliche Demo](https://wm87.github.io/zenithmath/) wird als statische Webanwendung aus `main` veröffentlicht. GitHub Pages führt das Node.js-Backend nicht aus. Daher sind serverseitige Verifikation, Audit-Endpunkte sowie geteilte GeoLab-Kursräume und OIDC-Anmeldung in der Pages-Demo nicht verfügbar. Für diese Funktionen lokal oder mit Docker starten.
 
 ## Architektur
 

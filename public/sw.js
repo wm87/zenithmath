@@ -1,5 +1,6 @@
 const CACHE = 'zenithmath-root-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/zenithmath.svg'];
+const BASE_PATH = new URL('./', self.location.href).pathname;
+const SHELL = [BASE_PATH, `${BASE_PATH}manifest.webmanifest`, `${BASE_PATH}zenithmath.svg`];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -42,7 +43,7 @@ self.addEventListener('fetch', (event) => {
       const cached = await cache.match(event.request);
       if (cached) return cached;
       if (event.request.mode === 'navigate') {
-        const appShell = await cache.match('/');
+        const appShell = await cache.match(BASE_PATH);
         if (appShell) return appShell;
       }
       throw error;

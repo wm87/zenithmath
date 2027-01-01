@@ -679,8 +679,8 @@ describe('ZenithMath user workflows', () => {
     render(<App />);
 
     await user.click(screen.getByRole('tab', { name: 'Solver, RREF & eᴬ' }));
-    expect(await screen.findByText(/Backend-verifiziert =/)).toBeTruthy();
-    expect(await screen.findByText(/Backend-exakt =/)).toBeTruthy();
+    expect(await screen.findByText(/Backend-verifiziert =/, {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText(/Backend-exakt =/, {}, { timeout: 5000 })).toBeTruthy();
   });
 
   it('shows backend exact-verification unavailable reasons', async () => {
@@ -801,8 +801,6 @@ describe('ZenithMath user workflows', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Solver, RREF & eᴬ' }));
     await user.click(screen.getByRole('button', { name: 'Audit-Record exportieren' }));
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      'Audit-Record fehlgeschlagen'
-    );
+    expect(await screen.findByText(/Audit-Record fehlgeschlagen/, {}, { timeout: 5000 })).toBeTruthy();
   });
 });

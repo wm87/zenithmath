@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5192 --strictPort",
     "build": "vite build",
-    "build:embedded": "vite build --base=/geometry/ --outDir ../../public/geometry --emptyOutDir",
+    "build:embedded": "vite build --mode embedded --outDir ../../public/geometry --emptyOutDir",
     "test": "node --test",
     "preview": "vite preview --host 127.0.0.1 --port 5193 --strictPort",
     "desktop:portable": "npm run build && electron-builder --win zip",

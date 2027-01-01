@@ -15,6 +15,7 @@ import MatrixModule from '@zenithmath/matrices';
 import NumberTheoryModule from './modules/number-theory/NumberTheoryModule';
 import VectorGeometryModule from './modules/vector-geometry/VectorGeometryModule';
 import { PlatformPage } from './pages/PlatformPages';
+import { appPath, appRoute } from './appPaths';
 
 type ModuleView =
   | { kind: 'component'; component: ComponentType }
@@ -110,8 +111,8 @@ function ZenithHeader({ activeModule, activePage }: { activeModule?: ModuleHref;
 
   return (
     <header className={activeModule ? 'zm-header has-active-module' : 'zm-header'}>
-      <a className="zm-brand" href="/" aria-label="ZenithMath, Modulauswahl">
-        <span className="zm-brand-mark" aria-hidden="true"><img src="/zenithmath.svg" alt="" /></span>
+      <a className="zm-brand" href={appPath('/')} aria-label="ZenithMath, Modulauswahl">
+        <span className="zm-brand-mark" aria-hidden="true"><img src={appPath('/zenithmath.svg')} alt="" /></span>
         <span className="zm-brand-copy">
           <strong>ZenithMath</strong>
           <small>MATHEMATIK · WORKSPACE</small>
@@ -142,7 +143,7 @@ function ZenithHeader({ activeModule, activePage }: { activeModule?: ModuleHref;
                 return (
                   <a
                     key={module.href}
-                    href={module.href}
+                    href={appPath(module.href)}
                     className={isActive ? 'zm-module-option is-active' : 'zm-module-option'}
                     aria-current={isActive ? 'page' : undefined}
                     aria-label={module.title}
@@ -162,11 +163,11 @@ function ZenithHeader({ activeModule, activePage }: { activeModule?: ModuleHref;
             </div>
           )}
         </div>
-        <a className="zm-header-link" href="/hilfe" aria-current={activePage === '/hilfe' ? 'page' : undefined}>
+        <a className="zm-header-link" href={appPath('/hilfe')} aria-current={activePage === '/hilfe' ? 'page' : undefined}>
           <BookOpen aria-hidden="true" />
           Hilfe
         </a>
-        <a className="zm-header-link" href="/feedback" aria-current={activePage === '/feedback' ? 'page' : undefined}>
+        <a className="zm-header-link" href={appPath('/feedback')} aria-current={activePage === '/feedback' ? 'page' : undefined}>
           <MessageSquare aria-hidden="true" />
           Feedback
         </a>
@@ -180,10 +181,10 @@ function ZenithFooter({ label }: { label: string }) {
     <footer className="zm-footer">
       <span>{label}</span>
       <nav className="zm-footer-nav" aria-label="Informationen und Support">
-        <a href="/hilfe">Hilfe</a>
-        <a href="/feedback">Feedback</a>
-        <a href="/impressum">Impressum</a>
-        <a href="/datenschutz">Datenschutz</a>
+        <a href={appPath('/hilfe')}>Hilfe</a>
+        <a href={appPath('/feedback')}>Feedback</a>
+        <a href={appPath('/impressum')}>Impressum</a>
+        <a href={appPath('/datenschutz')}>Datenschutz</a>
       </nav>
     </footer>
   );
@@ -206,7 +207,7 @@ function ModuleLanding() {
           {PRODUCT_MODULES.map((module) => {
             const Icon = module.Icon;
             return (
-              <a className="zm-module-card" href={module.href} key={module.href}>
+              <a className="zm-module-card" href={appPath(module.href)} key={module.href}>
                 <div className="zm-card-topline">
                   <span className="zm-card-icon"><Icon aria-hidden="true" /></span>
                   <span className="zm-card-status"><span aria-hidden="true" /> VERFÜGBAR</span>
@@ -233,7 +234,7 @@ function ModuleFrame({ module }: { module: (typeof PRODUCT_MODULES)[number] }) {
       {module.view.kind === 'component' ? (
         <div className="zm-module-content"><module.view.component /></div>
       ) : (
-        <iframe className="zm-module-iframe" title={`ZenithMath: ${module.title}`} src={module.view.src} />
+        <iframe className="zm-module-iframe" title={`ZenithMath: ${module.title}`} src={appPath(module.view.src)} />
       )}
       <ZenithFooter label={`ZenithMath · ${module.title}`} />
     </div>
@@ -253,7 +254,7 @@ function PlatformPageFrame({ path }: { path: string }) {
 }
 
 export default function App() {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const pathname = appRoute(window.location.pathname);
   const activeModule = PRODUCT_MODULES.find((module) => module.href === pathname);
   const platformPath = ['/hilfe', '/feedback', '/impressum', '/datenschutz'].includes(pathname);
 

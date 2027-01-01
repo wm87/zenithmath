@@ -157,7 +157,7 @@ export default function MatrixModule() {
         <div className="mp-header-inner">
           <div className="mp-brand">
             <div className="mp-brand-mark" aria-hidden="true">
-              <img src="/zenithmath.svg" alt="" />
+              <img src={`${import.meta.env.BASE_URL}zenithmath.svg`} alt="" />
             </div>
             <div>
               <h1 className="mp-brand-title">Lineare Algebra</h1>

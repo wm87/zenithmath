@@ -1,4 +1,9 @@
-export default {
+export default ({ mode }) => ({
+  base: process.env.ZENITHMATH_GITHUB_PAGES === 'true'
+    ? '/zenithmath/geometry/'
+    : mode === 'embedded'
+      ? '/geometry/'
+      : '/',
   build: {
     modulePreload: {
       resolveDependencies(_filename, dependencies) {
@@ -6,4 +11,4 @@ export default {
       },
     },
   },
-};
+});

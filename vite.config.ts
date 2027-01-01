@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { compression } from 'vite-plugin-compression2';
 
 export default defineConfig({
+  base: process.env.ZENITHMATH_GITHUB_PAGES === 'true' ? '/zenithmath/' : '/',
   plugins: [
     react(),
     tailwindcss(),
