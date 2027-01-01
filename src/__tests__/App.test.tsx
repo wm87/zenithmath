@@ -20,6 +20,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  document.documentElement.removeAttribute('data-app-loading');
   window.history.replaceState({}, '', '/');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -39,6 +40,14 @@ function getInput(name: string): HTMLInputElement {
 }
 
 describe('ZenithMath user workflows', () => {
+  it('removes the startup loading state after the app mounts', () => {
+    document.documentElement.setAttribute('data-app-loading', '');
+    window.history.replaceState({}, '', '/');
+    render(<App />);
+
+    expect(document.documentElement.hasAttribute('data-app-loading')).toBe(false);
+  });
+
   it('presents the available modules from the ZenithMath landing page and dropdown', async () => {
     const user = userEvent.setup();
     window.history.replaceState({}, '', '/');

@@ -22,7 +22,7 @@ function DemoNotice() {
 
 export function HelpPage() {
   return (
-    <>
+    <div className="zm-support-page zm-help-page">
       <PageIntro eyebrow="HILFE & EINSTIEG" title="Schnell loslegen">
         Wähle einen Arbeitsraum und starte mit einer Beispielaufgabe. Die Rechenmodule laufen direkt in dieser App.
       </PageIntro>
@@ -49,7 +49,7 @@ export function HelpPage() {
         <p>Die neuen Zahlentheorie- und Vektorgeometrie-Berechnungen laufen lokal im Browser. Andere Arbeitsräume können lokale Speicherung oder gleich-origin Backend-Funktionen nutzen. Gleitkommarechnungen haben endliche Genauigkeit, und Resultate ersetzen keine unabhängige Prüfung für sicherheitskritische Aufgaben.</p>
         <p>Ein Fehler oder eine Idee? Nutze den <a href={appPath('/feedback')}>Feedbackbereich</a>. Öffentliche Issue-Berichte dürfen keine Zugangsdaten, personenbezogenen oder vertraulichen Inhalte enthalten.</p>
       </section>
-    </>
+    </div>
   );
 }
 
@@ -177,7 +177,7 @@ export function FeedbackPage() {
   }
 
   return (
-    <>
+    <div className="zm-support-page zm-feedback-page">
       <PageIntro eyebrow="FEEDBACK" title="Fehler melden oder Idee teilen">
         Beschreibe, was passiert ist und was du erwartet hast. Dein Bericht wird nicht automatisch übertragen.
       </PageIntro>
@@ -185,53 +185,64 @@ export function FeedbackPage() {
         <strong>Keine vertraulichen Daten eintragen.</strong>
         <span>GitHub-Issues sind öffentlich, wenn das Repository öffentlich ist. Teile dort keine personenbezogenen Daten, Zugangsdaten oder privaten Arbeitsinhalte.</span>
       </section>
-      <form className="zm-feedback-form" onSubmit={prepareIssue}>
-        <label>
-          Titel
-          <input required maxLength={120} value={title} onChange={(event) => {
-            setTitle(event.target.value);
-            setPreparedLink('');
-          }} placeholder="Kurze Zusammenfassung" />
-        </label>
-        <label>
-          Beschreibung
-          <textarea required rows={6} value={description} onChange={(event) => {
-            setDescription(event.target.value);
-            setPreparedLink('');
-          }} placeholder="Was ist passiert, und was hast du erwartet?" />
-        </label>
-        <label>
-          Reproduktionsschritte (optional)
-          <textarea rows={4} value={steps} onChange={(event) => {
-            setSteps(event.target.value);
-            setPreparedLink('');
-          }} placeholder={'1. Modul öffnen\n2. Werte eingeben\n3. Berechnung starten'} />
-        </label>
-        <div className="zm-feedback-actions">
-          <button className="zm-action-button" type="submit" disabled={!issueBaseUrl}>
-            GitHub-Issue vorbereiten
-          </button>
-          <a
-            className="zm-secondary-button"
-            href={`data:text/plain;charset=utf-8,${encodeURIComponent(localReport)}`}
-            download="zenithmath-feedback.txt"
-          >
-            Bericht lokal herunterladen
-          </a>
-        </div>
-        {!issueBaseUrl && (
-          <p className="zm-feedback-status" role="status">
-            Das Issues-Repository ist noch nicht konfiguriert. Bis dahin kannst du den Bericht lokal herunterladen.
-          </p>
-        )}
-        {preparedLink && (
-          <p className="zm-feedback-status" role="status">
-            <a href={preparedLink} target="_blank" rel="noopener noreferrer">Vorgefülltes GitHub-Issue öffnen</a>
-            <span> Erst beim Öffnen wird der Text an GitHub übergeben.</span>
-          </p>
-        )}
-      </form>
-    </>
+      <div className="zm-feedback-layout">
+        <form className="zm-feedback-form" aria-labelledby="feedback-form-title" onSubmit={prepareIssue}>
+          <h2 id="feedback-form-title">Berichtdetails</h2>
+          <label>
+            Titel
+            <input required maxLength={120} value={title} onChange={(event) => {
+              setTitle(event.target.value);
+              setPreparedLink('');
+            }} placeholder="Kurze Zusammenfassung" />
+          </label>
+          <label>
+            Beschreibung
+            <textarea required rows={6} value={description} onChange={(event) => {
+              setDescription(event.target.value);
+              setPreparedLink('');
+            }} placeholder="Was ist passiert, und was hast du erwartet?" />
+          </label>
+          <label>
+            Reproduktionsschritte (optional)
+            <textarea rows={4} value={steps} onChange={(event) => {
+              setSteps(event.target.value);
+              setPreparedLink('');
+            }} placeholder={'1. Modul öffnen\n2. Werte eingeben\n3. Berechnung starten'} />
+          </label>
+          <div className="zm-feedback-actions">
+            <button className="zm-action-button" type="submit" disabled={!issueBaseUrl}>
+              GitHub-Issue vorbereiten
+            </button>
+            <a
+              className="zm-secondary-button"
+              href={`data:text/plain;charset=utf-8,${encodeURIComponent(localReport)}`}
+              download="zenithmath-feedback.txt"
+            >
+              Bericht lokal herunterladen
+            </a>
+          </div>
+          {!issueBaseUrl && (
+            <p className="zm-feedback-status" role="status">
+              Das Issues-Repository ist noch nicht konfiguriert. Bis dahin kannst du den Bericht lokal herunterladen.
+            </p>
+          )}
+          {preparedLink && (
+            <p className="zm-feedback-status" role="status">
+              <a href={preparedLink} target="_blank" rel="noopener noreferrer">Vorgefülltes GitHub-Issue öffnen</a>
+              <span> Erst beim Öffnen wird der Text an GitHub übergeben.</span>
+            </p>
+          )}
+        </form>
+        <aside className="zm-feedback-guidance" aria-labelledby="feedback-guidance-title">
+          <h2 id="feedback-guidance-title">Was passiert mit deinem Bericht?</h2>
+          <ol>
+            <li><strong>Bleibt zunächst hier.</strong> Deine Eingaben werden im Browser zu einem Bericht zusammengestellt.</li>
+            <li><strong>Du entscheidest.</strong> Lade den Bericht herunter oder öffne den vorbereiteten GitHub-Entwurf selbst.</li>
+            <li><strong>Öffentliche Issues.</strong> Ein GitHub-Bericht wird erst nach deiner Bestätigung auf GitHub sichtbar.</li>
+          </ol>
+        </aside>
+      </div>
+    </div>
   );
 }
 

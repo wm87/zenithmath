@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-app-loading>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +8,29 @@
     <link rel="icon" href="/zenithmath.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>ZenithMath | Mathematik-Workspace</title>
+    <style>
+      html[data-app-loading], html[data-app-loading] body { min-height: 100%; overflow: hidden; background: #f7f9fc; }
+      html[data-app-loading] #root { visibility: hidden; }
+      #app-loading { position: fixed; z-index: 1000; inset: 0; display: none; place-content: center; gap: 14px; background: #f7f9fc; color: #475569; font: 600 14px system-ui, sans-serif; text-align: center; }
+      html[data-app-loading] #app-loading { display: grid; }
+      #app-loading-indicator { width: 28px; height: 28px; justify-self: center; border: 3px solid #dce4f6; border-top-color: #1d4ed8; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
+      @keyframes app-loading-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #app-loading-indicator { animation: none; } }
+    </style>
+    <script>
+      window.addEventListener('load', () => {
+        const message = document.querySelector('#app-loading-message');
+        if (document.documentElement.hasAttribute('data-app-loading') && message) {
+          message.textContent = 'ZenithMath konnte nicht gestartet werden. Bitte Seite neu laden.';
+        }
+      }, { once: true });
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="app-loading" role="status" aria-live="polite">
+      <span id="app-loading-indicator" aria-hidden="true"></span>
+      <span id="app-loading-message">ZenithMath wird gestartet…</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

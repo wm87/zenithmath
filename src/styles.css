@@ -501,6 +501,21 @@ input {
   padding: clamp(2rem, 5vw, 4rem) 0;
 }
 
+.zm-support-page .zm-page-intro {
+  max-width: 62rem;
+  margin-bottom: 1.5rem;
+}
+
+.zm-support-page .zm-page-intro h1 {
+  font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.045em;
+}
+
+.zm-support-page .zm-page-section {
+  max-width: none;
+  margin-top: 1rem;
+}
+
 .zm-page-intro {
   max-width: 52rem;
   margin-bottom: 1.75rem;
@@ -557,19 +572,50 @@ input {
 
 .zm-onboarding-list {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 1rem 0 0;
-  padding-left: 1.5rem;
+  padding: 0;
+  counter-reset: onboarding-step;
+  list-style: none;
 }
 
-.zm-onboarding-list li::marker {
+.zm-onboarding-list li {
+  position: relative;
+  min-width: 0;
+  padding: 3rem 1rem 1rem;
+  border: 1px solid var(--zenith-border);
+  border-radius: var(--zenith-radius-md);
+  background: #fbfcff;
+  color: var(--zenith-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  counter-increment: onboarding-step;
+}
+
+.zm-onboarding-list li::before {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+  display: grid;
+  width: 1.55rem;
+  height: 1.55rem;
+  place-items: center;
+  border-radius: 0.45rem;
+  background: var(--zenith-accent-soft);
   color: var(--zenith-accent);
+  content: counter(onboarding-step, decimal-leading-zero);
+  font-size: 0.7rem;
   font-weight: 750;
+}
+
+.zm-onboarding-list strong {
+  color: var(--zenith-text-primary);
 }
 
 .zm-help-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 1rem;
 }
@@ -580,14 +626,16 @@ input {
   padding: 0.9rem;
   border: 1px solid var(--zenith-border);
   border-radius: var(--zenith-radius-md);
-  background: #fbfcff;
+  background: var(--zenith-surface);
   color: var(--zenith-text-primary);
   text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
 .zm-help-links a:hover {
   border-color: #b7c9f4;
   background: var(--zenith-accent-soft);
+  box-shadow: var(--zenith-shadow-sm);
 }
 
 .zm-help-links strong {
@@ -614,6 +662,11 @@ input {
   line-height: 1.55;
 }
 
+.zm-feedback-page .zm-feedback-warning {
+  max-width: none;
+  margin-bottom: 1rem;
+}
+
 .zm-legal-address {
   margin-top: 0.85rem;
   color: var(--zenith-text-secondary);
@@ -621,11 +674,31 @@ input {
   line-height: 1.7;
 }
 
+.zm-feedback-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+  align-items: start;
+  gap: 1rem;
+}
+
 .zm-feedback-form {
   display: grid;
-  max-width: 48rem;
+  min-width: 0;
   gap: 1rem;
-  margin-top: 1.25rem;
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--zenith-border);
+  border-radius: var(--zenith-radius-lg);
+  background: var(--zenith-surface);
+  box-shadow: var(--zenith-shadow-sm);
+}
+
+.zm-feedback-form h2,
+.zm-feedback-guidance h2 {
+  margin: 0;
+  color: var(--zenith-text-primary);
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .zm-feedback-form label {
@@ -646,10 +719,23 @@ input {
   background: var(--zenith-surface);
   color: var(--zenith-text-primary);
   font: 0.9rem/1.5 var(--zenith-font-sans);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.zm-feedback-form input:focus,
+.zm-feedback-form textarea:focus {
+  border-color: var(--zenith-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(29 78 216 / 12%);
 }
 
 .zm-feedback-form textarea {
+  min-height: 6rem;
   resize: vertical;
+}
+
+.zm-feedback-form label:nth-of-type(2) textarea {
+  min-height: 9rem;
 }
 
 .zm-feedback-actions {
@@ -661,6 +747,48 @@ input {
 
 .zm-feedback-actions .zm-action-button {
   grid-column: auto;
+}
+
+.zm-feedback-guidance {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border: 1px solid var(--zenith-border);
+  border-radius: var(--zenith-radius-lg);
+  background: var(--zenith-surface);
+  box-shadow: var(--zenith-shadow-sm);
+}
+
+.zm-feedback-guidance ol {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: feedback-step;
+}
+
+.zm-feedback-guidance li {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--zenith-border);
+  color: var(--zenith-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  counter-increment: feedback-step;
+}
+
+.zm-feedback-guidance li::before {
+  color: var(--zenith-accent);
+  content: counter(feedback-step, decimal-leading-zero);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+
+.zm-feedback-guidance li strong {
+  color: var(--zenith-text-primary);
 }
 
 .zm-action-button:disabled {
@@ -789,6 +917,18 @@ input {
     width: min(100% - 1.5rem, 42rem);
     padding-top: 2rem;
   }
+
+  .zm-help-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zm-onboarding-list {
+    grid-template-columns: 1fr;
+  }
+
+  .zm-feedback-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 420px) {
@@ -812,6 +952,10 @@ input {
   .zm-footer-nav {
     justify-content: center;
     gap: 0.35rem 0.75rem;
+  }
+
+  .zm-help-links {
+    grid-template-columns: 1fr;
   }
 }
 

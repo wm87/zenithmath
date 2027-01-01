@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -254,6 +254,10 @@ function PlatformPageFrame({ path }: { path: string }) {
 }
 
 export default function App() {
+  useLayoutEffect(() => {
+    document.documentElement.removeAttribute('data-app-loading');
+  }, []);
+
   const pathname = appRoute(window.location.pathname);
   const activeModule = PRODUCT_MODULES.find((module) => module.href === pathname);
   const platformPath = ['/hilfe', '/feedback', '/impressum', '/datenschutz'].includes(pathname);

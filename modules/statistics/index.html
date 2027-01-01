@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-app-loading>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,9 +10,28 @@
       if (new URLSearchParams(location.search).has('embedded')) {
         document.documentElement.classList.add('app-embedded');
       }
+      window.addEventListener('load', () => {
+        const message = document.querySelector('#app-loading-message');
+        if (document.documentElement.hasAttribute('data-app-loading') && message) {
+          message.textContent = 'Das Modul konnte nicht gestartet werden. Bitte Seite neu laden.';
+        }
+      }, { once: true });
     </script>
+    <style>
+      html[data-app-loading], html[data-app-loading] body { min-height: 100%; overflow: hidden; background: #f6f8fc; }
+      html[data-app-loading] .statistics-app { visibility: hidden; }
+      #app-loading { position: fixed; z-index: 1000; inset: 0; display: none; place-content: center; gap: 14px; background: #f6f8fc; color: #506078; font: 600 14px "Segoe UI", sans-serif; text-align: center; }
+      html[data-app-loading] #app-loading { display: grid; }
+      #app-loading-indicator { width: 28px; height: 28px; justify-self: center; border: 3px solid #dce4f6; border-top-color: #4169e1; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
+      @keyframes app-loading-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #app-loading-indicator { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="app-loading" role="status" aria-live="polite">
+      <span id="app-loading-indicator" aria-hidden="true"></span>
+      <span id="app-loading-message">Stochastik &amp; Datenanalyse wird gestartet…</span>
+    </div>
     <div class="statistics-app">
       <header class="statistics-topbar">
         <div class="statistics-brand">

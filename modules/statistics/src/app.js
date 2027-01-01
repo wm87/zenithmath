@@ -1573,3 +1573,4 @@ function initializeStatisticsNavigation() {
 }
 
 initializeStatisticsNavigation();
+document.documentElement.removeAttribute('data-app-loading');
