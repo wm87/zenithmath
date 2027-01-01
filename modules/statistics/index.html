@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <meta name="description" content="Statistik und Datenanalyse mit Verteilungen, Inferenz und nachvollziehbaren Kennzahlen." />
+    <title>ZenithMath | Stochastik & Datenanalyse</title>
+    <script>
+      if (new URLSearchParams(location.search).has('embedded')) {
+        document.documentElement.classList.add('app-embedded');
+      }
+    </script>
+  </head>
+  <body>
+    <div class="statistics-app">
+      <header class="statistics-topbar">
+        <div class="statistics-brand">
+          <h1 id="statistics-module-title">Stochastik &amp; Datenanalyse</h1>
+          <span>WAHRSCHEINLICHKEIT · STATISTIK</span>
+        </div>
+        <span class="statistics-live"><i aria-hidden="true"></i> Arbeitsfläche aktiv</span>
+      </header>
+      <nav class="statistics-section-tabs zenith-tabs" aria-label="Statistikbereiche">
+        <a class="zenith-tab" href="#statistics-overview">Datensatz</a>
+        <a class="zenith-tab" href="#statistics-distributions">Verteilungen</a>
+        <a class="zenith-tab" href="#bivariate-title">Regression</a>
+        <a class="zenith-tab" href="#inference-title">Inferenz</a>
+      </nav>
+      <main class="statistics-main">
+        <section class="statistics-panel" aria-labelledby="statistics-module-title">
+          <div class="module-heading">
+            <div>
+              <span class="breadcrumb">ZenithMath / Datenanalyse</span>
+              <p>Deskriptive Kennzahlen, Konfidenzintervalle, Ausreißerdiagnostik, Korrelation, Regression und diskrete sowie stetige Verteilungen.</p>
+            </div>
+            <span class="module-chip">BIS 10.000 WERTE</span>
+          </div>
+          <div class="module-card statistics-input-card statistics-overview" id="statistics-overview">
+            <label class="module-label" for="statistics-data">Einzelner Datensatz <span>Trenne Werte mit Semikolon oder Leerzeichen; Dezimalkomma ist erlaubt.</span></label>
+            <textarea id="statistics-data" rows="3" spellcheck="false">12; 15; 16,5; 18; 18; 20; 21; 23; 25; 27; 30; 34</textarea>
+            <div class="statistics-actions">
+              <button id="statistics-analyze" class="button button-primary" type="button">Datensatz analysieren</button>
+              <button id="statistics-import-data" class="button button-outline" type="button">CSV oder JSON importieren</button>
+              <input id="statistics-import-file" type="file" accept=".csv,.txt,.json,text/csv,application/json" hidden />
+              <button id="statistics-export-data" class="button button-outline" type="button">Datensatz exportieren</button>
+              <button id="statistics-export-report" class="button button-outline" type="button">Auswertungsbericht exportieren</button>
+              <button class="preset-chip" type="button" data-stat-preset="grades">Notenbeispiel</button>
+              <button class="preset-chip" type="button" data-stat-preset="dice">Würfelserie</button>
+              <label class="statistics-confidence-label" for="statistics-confidence">Konfidenzniveau
+                <select id="statistics-confidence"><option value="0.9">90 %</option><option value="0.95" selected>95 %</option><option value="0.99">99 %</option></select>
+              </label>
+            </div>
+          </div>
+          <div class="statistics-grid" id="statistics-summary" aria-live="polite"></div>
+          <p class="statistics-method-note">Das t-Konfidenzintervall schätzt den Populationsmittelwert aus einer unabhängigen Stichprobe. Bei kleinen Stichproben sind starke Schiefe und Ausreißer besonders zu beachten.</p>
+          <div class="module-card statistics-chart-card" id="statistics-distributions">
+            <div class="module-section-heading">
+              <div><h2 id="statistics-chart-title">Häufigkeitsverteilung</h2><p id="statistics-chart-caption">Histogramm mit adaptiver Klassenbreite</p></div>
+              <select id="statistics-mode" aria-label="Statistikansicht">
+                <option value="sample">Datensatz: Histogramm &amp; Kennzahlen</option><option value="normal">Normalverteilung &amp; Intervallwahrscheinlichkeit</option><option value="binomial">Binomialverteilung</option><option value="poisson">Poisson-Verteilung</option><option value="exponential">Exponentialverteilung</option><option value="gamma">Gamma-Verteilung</option><option value="beta">Beta-Verteilung</option><option value="chisquare">Chi-Quadrat-Verteilung</option><option value="f">F-Verteilung</option>
+              </select>
+            </div>
+            <div id="distribution-controls" class="distribution-controls" hidden></div>
+            <canvas id="statistics-chart" aria-label="Statistikdiagramm"></canvas>
+            <div id="probability-result" class="probability-result" aria-live="polite"></div>
+            <p class="statistics-method-note">Die Normalverteilung ist ein theoretisches Modell mit einstellbaren Parametern. Die Binomialverteilung setzt unabhängige Versuche mit konstanter Trefferwahrscheinlichkeit voraus.</p>
+          </div>
+          <div id="box-plot" class="module-card box-plot-card"></div>
+          <section class="module-card bivariate-card" aria-labelledby="bivariate-title">
+            <div class="module-section-heading"><div><h2 id="bivariate-title">Paarweise Analyse</h2><p>Pearson- und Spearman-Korrelation, lineare Regression und t-Test der Steigung</p></div><span class="module-chip">X / Y</span></div>
+            <div class="bivariate-inputs">
+              <label for="statistics-x-data">X-Werte <textarea id="statistics-x-data" rows="3" spellcheck="false" placeholder="z. B. 1; 2; 3; 4; 5"></textarea></label>
+              <label for="statistics-y-data">Y-Werte <textarea id="statistics-y-data" rows="3" spellcheck="false" placeholder="z. B. 2; 4; 5; 4; 6"></textarea></label>
+            </div>
+            <div class="statistics-actions"><button id="statistics-paired-analyze" class="button button-primary" type="button">Paarweise Daten analysieren</button><button class="button button-outline" type="button" data-paired-example>Korrelation &amp; Regression Beispiel</button></div>
+            <div id="bivariate-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="bivariate-plot" class="bivariate-plot" role="img" aria-label="Streudiagramm mit linearer Regressionsgerade"></div>
+            <p class="statistics-method-note">Das Konfidenzintervall und der zweiseitige p-Wert der Steigung beruhen auf dem linearen Modell. Inferenz setzt unabhängige Beobachtungen und geeignete Residuenannahmen voraus. Korrelation belegt keine Kausalität.</p>
+          </section>
+          <section class="module-card regression-card" aria-labelledby="multiple-regression-title">
+            <div class="module-section-heading"><div><h2 id="multiple-regression-title">Multiple lineare Regression</h2><p>Mehrere numerische Prädiktoren mit QR-Schätzung, Koeffizientenintervallen und Modelltest</p></div><span class="module-chip">OLS · QR</span></div>
+            <div class="bivariate-inputs">
+              <label for="statistics-multiple-x">Prädiktormatrix X <span>Eine Beobachtung je Zeile, Prädiktoren mit Semikolon oder Tab trennen.</span><textarea id="statistics-multiple-x" rows="5" spellcheck="false" placeholder="1; 0&#10;2; 1&#10;3; 0"></textarea></label>
+              <label for="statistics-multiple-y">Zielvariable y <span>Je Beobachtung ein Wert, in derselben Reihenfolge wie X.</span><textarea id="statistics-multiple-y" rows="5" spellcheck="false" placeholder="12; 15; 16"></textarea></label>
+            </div>
+            <label class="multiple-correction-label" for="statistics-multiple-correction">Korrektur für die p-Werte der Prädiktoren
+              <select id="statistics-multiple-correction"><option value="holm" selected>Holm, family-wise error</option><option value="bonferroni">Bonferroni, family-wise error</option><option value="benjamini-hochberg">Benjamini-Hochberg, false discovery rate</option><option value="none">Keine Korrektur</option></select>
+            </label>
+            <div class="statistics-actions"><button id="statistics-multiple-analyze" class="button button-primary" type="button">Regressionsmodell berechnen</button><button class="button button-outline" type="button" data-multiple-regression-example>Beispieldaten laden</button></div>
+            <div id="multiple-regression-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="multiple-regression-coefficients" class="regression-table-wrap"></div>
+            <p class="statistics-method-note">Das Modell schätzt einen Achsenabschnitt und 1 bis 20 numerische Prädiktoren. Die p-Wert-Korrektur gilt für die Prädiktorkoeffizienten, nicht für den Achsenabschnitt oder den globalen F-Test. Die klassischen t- und F-Tests setzen unter anderem unabhängige Fehler mit konstanter Varianz sowie ein korrekt spezifiziertes lineares Modell voraus. Korrelation und Regression belegen keine Kausalität.</p>
+          </section>
+          <section class="module-card regression-card" aria-labelledby="logistic-title">
+            <div class="module-section-heading"><div><h2 id="logistic-title">Logistische Regression</h2><p>Binäres Ziel, Logit-Link, Likelihood-Ratio-Test und Prognosegüte</p></div><span class="module-chip">BINOMIAL · LOGIT</span></div>
+            <div class="bivariate-inputs">
+              <label for="statistics-logistic-x">Prädiktormatrix X <span>Eine Beobachtung je Zeile, Prädiktoren mit Semikolon oder Tab trennen.</span><textarea id="statistics-logistic-x" rows="5" spellcheck="false" placeholder="0&#10;0&#10;1&#10;1"></textarea></label>
+              <label for="statistics-logistic-y">Binäre Zielvariable y <span>Je Beobachtung 0 oder 1, in derselben Reihenfolge wie X.</span><textarea id="statistics-logistic-y" rows="5" spellcheck="false" placeholder="0; 1; 0; 1"></textarea></label>
+              <label for="statistics-logistic-threshold">Entscheidungsschwelle <span>Wahrscheinlichkeiten ab diesem Wert werden als Klasse 1 eingestuft.</span><input id="statistics-logistic-threshold" type="number" min="0" max="1" step="0.01" value="0.5"></label>
+            </div>
+            <div class="statistics-actions"><button id="statistics-logistic-analyze" class="button button-primary" type="button">Logistisches Modell berechnen</button><button class="button button-outline" type="button" data-logistic-example>Logit-Beispieldaten laden</button></div>
+            <div id="logistic-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="logistic-confusion" class="regression-table-wrap" aria-live="polite"></div>
+            <div id="logistic-coefficients" class="regression-table-wrap"></div>
+            <p class="statistics-method-note">Die Regression setzt unabhängige binäre Beobachtungen und einen korrekt spezifizierten Logit-Zusammenhang voraus. Koeffizienten-p-Werte und Intervalle verwenden die asymptotische Wald-Näherung, der globale Modelltest ist ein Likelihood-Ratio-Test. ROC-AUC misst die Trennschärfe unabhängig vom Schwellenwert, Brier-Score den mittleren quadratischen Wahrscheinlichkeitsfehler. Trefferquote, Sensitivität und Spezifität beziehen sich auf die einstellbare Entscheidungsschwelle (Standard 0,5). Bei Separation oder numerisch nicht identifizierbaren Modellen wird kein Ergebnis ausgegeben.</p>
+          </section>
+          <section class="module-card regression-card" aria-labelledby="poisson-title">
+            <div class="module-section-heading"><div><h2 id="poisson-title">Poisson-Regression</h2><p>Zähldaten, Log-Link, Expositions-Offset und Likelihood-Ratio-Test</p></div><span class="module-chip">POISSON · LOG</span></div>
+            <div class="bivariate-inputs">
+              <label for="statistics-poisson-x">Prädiktormatrix X <span>Eine Beobachtung je Zeile, Prädiktoren mit Semikolon oder Tab trennen.</span><textarea id="statistics-poisson-x" rows="5" spellcheck="false" placeholder="0&#10;0&#10;1&#10;1"></textarea></label>
+              <label for="statistics-poisson-y">Ereigniszahlen y <span>Ganzzahlige, nichtnegative Anzahl je Beobachtung.</span><textarea id="statistics-poisson-y" rows="5" spellcheck="false" placeholder="1; 2; 3; 5"></textarea></label>
+            </div>
+            <label class="module-label" for="statistics-poisson-exposure">Exposition (optional) <span>Positive Zeit-, Flächen- oder Personenmenge je Beobachtung; wird als Log-Offset modelliert.</span><textarea id="statistics-poisson-exposure" rows="2" spellcheck="false" placeholder="Leer lassen, wenn alle Expositionen gleich 1 sind."></textarea></label>
+            <div class="statistics-actions"><button id="statistics-poisson-analyze" class="button button-primary" type="button">Poisson-Modell berechnen</button><button class="button button-outline" type="button" data-poisson-example>Expositionsbeispiel laden</button></div>
+            <div id="poisson-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="poisson-coefficients" class="regression-table-wrap"></div>
+            <p class="statistics-method-note">Das Modell schätzt Ereignisraten mit Log-Link per Maximum Likelihood. Koeffizienten-p-Werte und Intervalle nutzen die asymptotische Wald-Näherung, der globale Modelltest einen Likelihood-Ratio-Test. Pearson-Dispersion und der einseitige Pearson-Chi-Quadrat-Test liefern Diagnostik auf Überdispersion; ein hoher Dispersionquotient kann auf unzuverlässige Standardfehler und Tests hinweisen. Es gelten unabhängige Beobachtungen und die Poisson-Annahme, dass Mittelwert und Varianz der Zählwerte übereinstimmen.</p>
+          </section>
+          <section class="module-card regression-card" aria-labelledby="pca-title">
+            <div class="module-section-heading"><div><h2 id="pca-title">Hauptkomponentenanalyse</h2><p>Eigenwerte, erklärte Varianz, Ladungen und Beobachtungswerte der Komponenten</p></div><span class="module-chip">PCA</span></div>
+            <label class="module-label" for="statistics-pca-data">Datenmatrix <span>Eine Beobachtung je Zeile, mindestens zwei Variablen, Trennung per Semikolon oder Tab.</span></label>
+            <textarea id="statistics-pca-data" rows="6" spellcheck="false" placeholder="1; 2; 3&#10;2; 4; 3&#10;3; 6; 5"></textarea>
+            <label class="multiple-correction-label" for="statistics-pca-scaling">PCA-Basis
+              <select id="statistics-pca-scaling"><option value="standardize" selected>Korrelationsmatrix, Variablen standardisieren</option><option value="covariance">Kovarianzmatrix, Originalskalen beibehalten</option></select>
+            </label>
+            <div class="statistics-actions"><button id="statistics-pca-analyze" class="button button-primary" type="button">Hauptkomponenten berechnen</button><button class="button button-outline" type="button" data-pca-example>Beispieldaten laden</button></div>
+            <div id="pca-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="pca-results" class="pca-results"></div>
+            <p class="statistics-method-note">Bei der Korrelationsmatrix werden Variablen auf Einheitsvarianz standardisiert. Bei der Kovarianzmatrix beeinflussen Einheiten und Skalen die Komponenten. PCA ist eine deskriptive lineare Dimensionsreduktion, keine Inferenz oder Kausalitätsanalyse. Vorzeichen der Eigenvektoren sind mathematisch beliebig.</p>
+          </section>
+          <section class="module-card inference-card" aria-labelledby="inference-title">
+            <div class="module-section-heading"><div><h2 id="inference-title">Inferenz &amp; Gruppenvergleich</h2><p>t-Tests, gepaarte Vergleiche, ANOVA-Varianten und Chi-Quadrat-Verfahren</p></div><span class="module-chip">PARAMETRISCH + KATEGORIELL</span></div>
+            <div class="inference-toolbar">
+              <label for="inference-kind">Verfahren
+                <select id="inference-kind"><option value="one-sample">Einstichproben-t-Test</option><option value="binomial">Exakter Binomialtest</option><option value="paired">Gepaarter t-Test</option><option value="mcnemar">McNemar-Test (gepaart, binär)</option><option value="welch">Welch-t-Test</option><option value="anova">Einweg-ANOVA</option><option value="welch-anova">Welch-Einweg-ANOVA</option><option value="mann-whitney">Mann-Whitney-U-Test</option><option value="wilcoxon">Wilcoxon-Vorzeichenrangtest</option><option value="kruskal">Kruskal-Wallis-Test</option><option value="levene">Levene-Test</option><option value="bootstrap">Bootstrap-Mittelwert</option><option value="bootstrap-median">Bootstrap-Median</option><option value="bootstrap-bca">Bootstrap-Mittelwert (BCa)</option><option value="power">Poweranalyse</option><option value="chi-fit">Chi-Quadrat-Anpassung</option><option value="chi-contingency">Chi-Quadrat-Kontingenztest</option><option value="fisher-exact">Fisher-Exakter Test (2 × 2)</option></select>
+              </label>
+              <label for="inference-confidence">Konfidenzniveau
+                <select id="inference-confidence"><option value="0.9">90 %</option><option value="0.95" selected>95 %</option><option value="0.99">99 %</option></select>
+              </label>
+              <label id="hypothesized-mean-field" for="inference-hypothesis">Hypothesenmittelwert <input id="inference-hypothesis" type="number" step="any" value="0" /></label>
+            </div>
+            <div class="bivariate-inputs">
+              <label for="inference-first-data">Stichprobe A / Vorher <textarea id="inference-first-data" rows="3" spellcheck="false">1; 2; 3; 4; 5</textarea></label>
+              <label for="inference-second-data">Stichprobe B / Nachher <textarea id="inference-second-data" rows="3" spellcheck="false">2; 4; 5; 4; 6</textarea></label>
+            </div>
+            <label for="inference-chi-data" class="inference-chi-label" hidden>Häufigkeiten
+              <textarea id="inference-chi-data" rows="3" spellcheck="false" placeholder="Beobachtet: 18; 22&#10;Erwartet: 20; 20&#10;oder Kontingenztafel: 10,20 | 20,10"></textarea>
+            </label>
+            <div class="statistics-actions"><button id="inference-run" class="button button-primary" type="button">Test berechnen</button><button id="inference-example" class="button button-outline" type="button">Fachbeispiel laden</button></div>
+            <div id="inference-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="inference-details" class="regression-table-wrap"></div>
+            <p id="inference-assumption" class="statistics-method-note"></p>
+          </section>
+          <section class="module-card regression-card" aria-labelledby="factorial-anova-title">
+            <div class="module-section-heading"><div><h2 id="factorial-anova-title">Faktorielle ANOVA</h2><p>Zwei-Faktor-Varianzanalyse mit Haupteffekten und Interaktion</p></div><span class="module-chip">VOLLSTÄNDIG GEKREUZT</span></div>
+            <label class="module-label" for="statistics-two-way-data">Beobachtungen <span>Eine Messung je Zeile, Format Faktor A; Faktor B; Messwert. Jede Kombination braucht gleich viele Wiederholungen, mindestens zwei.</span></label>
+            <textarea id="statistics-two-way-data" rows="8" spellcheck="false" placeholder="A1; B1; 1&#10;A1; B1; 2&#10;A1; B2; 5&#10;A1; B2; 6"></textarea>
+            <div class="statistics-actions"><button id="statistics-two-way-analyze" class="button button-primary" type="button">Faktorielle ANOVA berechnen</button><button class="button button-outline" type="button" data-two-way-anova-example>Interaktionsbeispiel laden</button></div>
+            <div id="two-way-anova-summary" class="statistics-grid" aria-live="polite"></div>
+            <div id="two-way-anova-results" class="regression-table-wrap"></div>
+            <p class="statistics-method-note">Die balancierte Analyse verwendet orthogonale Quadratsummen. Bei ungleichen Zellgrößen werden Typ-II-Tests für Haupteffekte und ein separater Interaktionstest verwendet. Beide Varianten benötigen ein vollständiges Design ohne leere Faktor-Kombinationen, unabhängige Beobachtungen und positive homogene Reststreuung. Für wiederholte Messungen ist dieses Verfahren nicht geeignet.</p>
+          </section>
+          <section class="module-card regression-card" aria-labelledby="repeated-anova-title">
+            <div class="module-section-heading"><div><h2 id="repeated-anova-title">ANOVA mit Messwiederholung</h2><p>Ein Messwert je Person und Bedingung, mit Greenhouse-Geisser-Korrektur</p></div><span class="module-chip">WITHIN-SUBJECTS</span></div>
+            <label class="module-label" for="statistics-repeated-data">Messmatrix <span>Eine Person je Zeile, eine Bedingung je Spalte. Alle Personen brauchen vollständige Messreihen.</span></label>
+            <textarea id="statistics-repeated-data" rows="6" spellcheck="false" placeholder="3; 4; 7&#10;4; 3; 6&#10;6; 8; 7"></textarea>
+            <div class="statistics-actions"><button id="statistics-repeated-analyze" class="button button-primary" type="button">Messwiederholung berechnen</button><button class="button button-outline" type="button" data-repeated-anova-example>Beispieldaten laden</button></div>
+            <div id="repeated-anova-summary" class="statistics-grid" aria-live="polite"></div>
+            <p class="statistics-method-note">Die Beobachtungen zwischen Personen müssen unabhängig sein. Die Greenhouse-Geisser-Korrektur passt die Freiheitsgrade konservativ an eine mögliche Verletzung der Sphärizität an. Die Analyse setzt vollständige Messreihen sowie geeignete Verteilungsannahmen für die Kontraste voraus.</p>
+          </section>
+        </section>
+      </main>
+      <div id="statistics-status" class="statistics-status" role="status" aria-live="polite" hidden></div>
+    </div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

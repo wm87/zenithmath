@@ -1,0 +1,14 @@
+{
+  "name": "@zenithmath/statistics",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.js",
+    "dev": "vite --config vite.config.js --host 127.0.0.1 --port 5194 --strictPort",
+    "test": "node --test src/engine.test.js"
+  }
+}

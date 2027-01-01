@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+coverage
+.git
+modules/geometry/android
+modules/geometry/dist
+modules/geometry/electron
+modules/geometry/ios
+modules/geometry/release
+public/geometry
+backend/keys
+backend/audit-log.jsonl

@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="de" data-app-loading>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="description" content="ZenithMath, eine gemeinsame Plattform für Mathematikmodule." />
+    <meta name="theme-color" content="#1d4ed8" />
+    <link rel="icon" href="/zenithmath.svg" type="image/svg+xml" />
+    <title>ZenithMath | Geometrie &amp; Analysis</title>
+    <script>
+      const parameters = new URLSearchParams(location.search);
+      if (parameters.has('embedded')) document.documentElement.classList.add('app-embedded');
+    </script>
+    <style>
+      html[data-app-loading], html[data-app-loading] body { background: #f6f8fc; overflow: hidden; }
+      html[data-app-loading] #app { visibility: hidden; }
+      #app-loading { position: fixed; z-index: 1000; inset: 0; display: grid; place-content: center; gap: 14px; background: #f6f8fc; color: #506078; font: 600 14px "Segoe UI", sans-serif; text-align: center; }
+      #app-loading[hidden] { display: none; }
+      #app-loading-indicator { width: 28px; height: 28px; justify-self: center; border: 3px solid #dce4f6; border-top-color: #4169e1; border-radius: 50%; animation: app-loading-spin .8s linear infinite; }
+      @keyframes app-loading-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #app-loading-indicator { animation: none; } }
+    </style>
+    <noscript><style>html[data-app-loading], html[data-app-loading] body { overflow: auto; } html[data-app-loading] #app { visibility: visible; } #app-loading { display: none; }</style></noscript>
+    <script>
+      window.addEventListener('load', () => {
+        const loading = document.querySelector('#app-loading');
+        if (document.documentElement.hasAttribute('data-app-loading') && loading) {
+          loading.textContent = 'Das Modul konnte nicht gestartet werden. Bitte Seite neu laden.';
+        }
+      }, { once: true });
+    </script>
+  </head>
+  <body>
+    <div id="app-loading" role="status" aria-live="polite"><span id="app-loading-indicator" aria-hidden="true"></span><span>ZenithMath wird gestartet…</span></div>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="ZenithMath, Geometrie und Analysis">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="/zenithmath.svg" alt="" />
+          </span>
+          <span class="brand-copy"><strong>Geometrie &amp; Analysis</strong><small>GEOMETRIE · ANALYSIS</small></span>
+        </a>
+        <div class="topbar-actions">
+          <div class="topbar-status"><span class="live-dot"></span> Arbeitsfläche aktiv <span class="topbar-divider"></span> <button class="help-trigger" id="help-button"><kbd>?</kbd> Hilfe</button></div>
+          <button class="icon-button mobile-help" id="mobile-help-button" title="Hilfe" aria-label="Hilfe">?</button>
+          <button class="icon-button" id="share-button" title="Arbeitsfläche teilen" aria-label="Arbeitsfläche teilen"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.3"/></svg></button>
+          <button class="button button-outline" id="export-button" aria-label="Arbeitsfläche exportieren"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 19v2h14v-2"/></svg><span>Exportieren</span></button>
+          <button class="button button-primary" id="save-button" aria-label="Arbeitsfläche speichern"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Speichern</span></button>
+          <input id="project-import-file" type="file" accept=".json,.geolab.json,application/json" hidden />
+        </div>
+      </header>
+
+      <div class="workspace" data-module="geometry">
+        <aside class="sidebar" id="workspace-sidebar">
+          <div class="sidebar-heading">
+            <div><span class="eyebrow">DEIN WORKSPACE</span><h1 id="workspace-title">Konstruktion entdecken</h1></div>
+            <button id="sidebar-toggle" class="zenith-sidebar-toggle" type="button" aria-label="Seitenleiste einklappen" aria-controls="workspace-sidebar" aria-expanded="true" title="Seitenleiste einklappen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+          <button id="clear-diagram-button" class="sidebar-clear-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3m-5 4v5m4-5v5"/></svg><span>Diagramm leeren</span></button>
+          <div id="module-sidebar" class="module-sidebar" hidden>
+            <span class="eyebrow">AKTUELLER TAB</span>
+            <h2 id="module-sidebar-title">Raumgeometrie</h2>
+            <p id="module-sidebar-description">Drehe und untersuche Funktionenflächen im dreidimensionalen Koordinatensystem.</p>
+            <span id="module-sidebar-chip" class="module-sidebar-chip">3D · LOKAL</span>
+          </div>
+          <section id="script-history-sidebar" class="script-history-sidebar" aria-labelledby="script-history-title">
+            <div class="script-history-heading">
+              <div><span class="eyebrow">AUSGEFÜHRTE SKRIPTE</span><h2 id="script-history-title">Verlauf</h2></div>
+              <button id="script-history-clear" class="text-button" type="button">Leeren</button>
+            </div>
+            <ol id="script-history-list" class="script-history-list" aria-label="Skriptverlauf"></ol>
+            <p id="script-history-empty" class="script-history-empty">Noch keine Skripte ausgeführt.</p>
+          </section>
+          <div id="cas-sidebar-controls" class="module-sidebar-tools">
+            <div class="section-title"><span>CAS-SCHNELLSTART</span><span class="parameter-tag">BEISPIELE</span></div>
+            <button type="button" class="sidebar-quick-action" data-cas-example="x^4 - 2x^2" data-cas-example-action="differentiate"><strong>Polynom ableiten</strong><small>x⁴ − 2x²</small></button>
+            <button type="button" class="sidebar-quick-action" data-cas-example="x^2 - 5x + 6 = 0" data-cas-example-action="solve"><strong>Quadratische Gleichung lösen</strong><small>x² − 5x + 6 = 0</small></button>
+            <button type="button" class="sidebar-quick-action" data-cas-example="sin(x^2)" data-cas-example-action="differentiate"><strong>Kettenregel anwenden</strong><small>sin(x²)</small></button>
+            <button type="button" class="sidebar-quick-action" data-cas-example="exp(x)" data-cas-example-action="taylor" data-cas-at="0"><strong>Taylorpolynom erstellen</strong><small>exp(x), um x = 0</small></button>
+            <button type="button" class="sidebar-quick-action" data-cas-example="sin(x)" data-cas-example-action="definite-integral" data-cas-lower="0" data-cas-upper="3.141592653589793"><strong>Bestimmtes Integral</strong><small>sin(x) von 0 bis π</small></button>
+          </div>
+          <div id="spreadsheet-sidebar-controls" class="module-sidebar-tools">
+            <div class="section-title"><span>TABELLENVORLAGEN</span><span class="parameter-tag">FORMELN</span></div>
+            <button type="button" class="sidebar-quick-action" data-sidebar-sheet-preset="quadratic"><strong>Quadratwerte</strong><small>x, x² und Summe</small></button>
+            <button type="button" class="sidebar-quick-action" data-sidebar-sheet-preset="linear"><strong>Lineare Daten</strong><small>y = 2x + 1</small></button>
+            <button type="button" class="sidebar-quick-action" data-sidebar-sheet-preset="summary"><strong>Messreihe auswerten</strong><small>Mittelwert und Summe</small></button>
+            <p class="sidebar-tools-hint">Vorlagen ersetzen das aktuelle Tabellenblatt.</p>
+          </div>
+          <div id="classroom-sidebar-controls" class="module-sidebar-tools">
+            <div class="section-title"><span>LERNRAUM-AKTIONEN</span><span class="parameter-tag">STARTEN</span></div>
+            <button type="button" class="sidebar-quick-action" data-sidebar-focus="#task-title"><strong>Aufgabe erstellen</strong><small>Lokalen Aufgabenpool öffnen</small></button>
+            <button type="button" class="sidebar-quick-action" data-sidebar-focus="#classroom-room-code"><strong>Geteilten Kursraum öffnen</strong><small>Raumcode eingeben</small></button>
+            <button type="button" class="sidebar-quick-action" data-sidebar-click="#task-import"><strong>Aufgaben importieren</strong><small>JSON-Datei auswählen</small></button>
+            <button type="button" class="sidebar-quick-action" data-sidebar-click="#exam-start"><strong>Lokales Training starten</strong><small>Countdown ohne Übertragung</small></button>
+          </div>
+          <div id="space3d-sidebar-controls" class="sidebar-quickstart-block">
+            <div class="section-title"><span>SCHNELLSTART 3D</span><span class="parameter-tag">8</span></div>
+            <div class="sidebar-preset-grid">
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="axes"><span>XYZ</span><strong>Achsensystem</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="cuboid"><span>⬡</span><strong>Quader</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="sphere"><span>●</span><strong>Kugel</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="cylinder"><span>◫</span><strong>Zylinder</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="section"><span>◇</span><strong>Schnitt</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="vectors"><span>→</span><strong>Vektoren</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="nurbs"><span>NURBS</span><strong>Fläche</strong></button>
+              <button type="button" class="sidebar-preset" data-geometry3d-preset="combined"><span>⬢</span><strong>Industrie-Demo</strong></button>
+            </div>
+            <button id="geometry3d-preset-clear" type="button" class="add-function"><span>×</span> Arbeitsfläche leeren</button>
+            <span id="geometry3d-preset-status" class="sidebar-preset-status" aria-live="polite">Vorlage auswählen</span>
+          </div>
+          <div id="geometry-sidebar-controls">
+          <div class="section-title geometry-tools-heading"><span>KONSTRUIEREN</span><span class="parameter-tag">2D</span></div>
+          <div class="construction-tools" role="toolbar" aria-label="Geometriewerkzeuge">
+            <button class="construction-tool active" data-mode="select" title="Punkte auswählen und verschieben" aria-label="Auswählen und verschieben"><span>↖</span> Auswahl</button>
+            <button class="construction-tool" data-mode="point" title="Punkt setzen" aria-label="Punkt setzen"><span>●</span> Punkt</button>
+            <button class="construction-tool" data-mode="segment" title="Strecke zwischen zwei Punkten" aria-label="Strecke konstruieren"><span>╱</span> Strecke</button>
+            <button class="construction-tool" data-mode="line" title="Gerade durch zwei Punkte" aria-label="Gerade konstruieren"><span>⟷</span> Gerade</button>
+            <button class="construction-tool" data-mode="circle" title="Kreis mit Mittelpunkt und Radiuspunkt" aria-label="Kreis konstruieren"><span>◯</span> Kreis</button>
+            <button class="construction-tool" data-mode="polygon" title="Polygon: Punkte setzen, doppelklicken zum Schließen" aria-label="Polygon konstruieren"><span>⬠</span> Polygon</button>
+            <button class="construction-tool" data-mode="regular-polygon" title="Regelmäßiges Polygon aus Mittelpunkt und erstem Eckpunkt" aria-label="Regelmäßiges Polygon konstruieren"><span>⬡</span> Regelmäßig</button>
+            <button class="construction-tool" data-mode="midpoint" title="Mittelpunkt zweier Punkte konstruieren" aria-label="Mittelpunkt konstruieren"><span>⊙</span> Mittelpunkt</button>
+            <button class="construction-tool" data-mode="intersection" title="Schnittpunkt zweier Geraden oder einer Geraden und eines Kreises" aria-label="Schnittpunkt konstruieren"><span>×</span> Schnittpunkt</button>
+            <button class="construction-tool" data-mode="parallel" title="Parallele durch einen Punkt" aria-label="Parallele konstruieren"><span>∥</span> Parallele</button>
+            <button class="construction-tool" data-mode="perpendicular" title="Senkrechte durch einen Punkt" aria-label="Senkrechte konstruieren"><span>⊥</span> Senkrechte</button>
+            <button class="construction-tool" data-mode="angle" title="Winkel aus drei Punkten messen" aria-label="Winkel messen"><span>∠</span> Winkel</button>
+          </div>
+          <label class="construction-setting" for="regular-polygon-sides">Seiten des regelmäßigen Polygons
+            <input id="regular-polygon-sides" type="number" min="3" max="32" step="1" value="5" />
+          </label>
+          <div id="construction-instructions" class="construction-instructions">Ziehe Punkte, um die Konstruktion live zu verändern.</div>
+          <div class="sidebar-separator"></div>
+          <div class="section-title"><span>SCHNELLSTART 2D</span><span class="parameter-tag">6</span></div>
+          <div class="sidebar-preset-grid geometry2d-preset-grid">
+            <button type="button" class="sidebar-preset" data-geometry2d-preset="triangle"><span>△</span><strong>Dreieck</strong></button>
+            <button type="button" class="sidebar-preset" data-geometry2d-preset="rectangle"><span>□</span><strong>Rechteck</strong></button>
+            <button type="button" class="sidebar-preset" data-geometry2d-preset="square"><span>▢</span><strong>Quadrat</strong></button>
+            <button type="button" class="sidebar-preset" data-geometry2d-preset="circle"><span>○</span><strong>Kreis</strong></button>
+            <button type="button" class="sidebar-preset" data-geometry2d-preset="diamond"><span>◇</span><strong>Raute</strong></button>
+            <button type="button" class="sidebar-preset" data-geometry2d-preset="coordinate"><span>XYZ</span><strong>Achsensystem</strong></button>
+          </div>
+          <div class="sidebar-separator"></div>
+          <div class="section-title objects-heading"><span>OBJEKTE</span><span id="object-count" class="count-pill">0</span></div>
+          <div id="object-list" class="object-list"></div>
+          <div class="construction-actions"><button id="undo-button" class="subtle-action" title="Letzten Schritt rückgängig machen">↶ Rückgängig</button></div>
+          </div>
+          <div id="graphing-sidebar-controls">
+          <div class="sidebar-separator geometry-separator"></div>
+          <div class="section-title graph-function-heading"><span>FUNKTIONEN</span><span id="function-count" class="count-pill">2 aktiv</span></div>
+          <div id="function-list" class="function-list"></div>
+          <button id="add-function" class="add-function"><span>＋</span> Funktion hinzufügen</button>
+
+          <div class="sidebar-separator implicit-sidebar-separator"></div>
+          <div class="section-title"><span>IMPLIZITE KURVEN</span><span id="implicit-count" class="count-pill">1</span></div>
+          <div id="implicit-relations-list" class="implicit-relations-list"></div>
+          <div class="implicit-editor"><label for="implicit-expression">Gleichung in x und y</label><input id="implicit-expression" maxlength="160" placeholder="z. B. x^2 + y^2 = 9" spellcheck="false" /><button id="add-implicit-relation" class="add-function"><span>＋</span> Gleichung plotten</button><small>Zum Beispiel: x² + y² = 9</small></div>
+
+          <div class="sidebar-separator implicit-sidebar-separator"></div>
+          <div class="section-title"><span>PARAMETRISCHE KURVEN</span><span id="parametric-count" class="count-pill">0</span></div>
+          <div id="parametric-curves-list" class="parametric-curves-list"></div>
+          <div class="parametric-editor">
+            <label for="parametric-x-expression">x(t)</label><label for="parametric-y-expression">y(t)</label>
+            <input id="parametric-x-expression" maxlength="160" placeholder="z. B. cos(t)" spellcheck="false" aria-label="x(t)-Term" />
+            <input id="parametric-y-expression" maxlength="160" placeholder="z. B. sin(t)" spellcheck="false" aria-label="y(t)-Term" />
+            <label for="parametric-t-min">t von</label><label for="parametric-t-max">t bis</label>
+            <input id="parametric-t-min" type="number" min="-10000" max="10000" step="any" value="-6.28" aria-label="t-Untergrenze" />
+            <input id="parametric-t-max" type="number" min="-10000" max="10000" step="any" value="6.28" aria-label="t-Obergrenze" />
+            <button id="add-parametric-curve" class="add-function"><span>＋</span> Kurve plotten</button>
+            <small>Winkel in Bogenmaß · Parameter a ist verfügbar</small>
+          </div>
+
+          <div class="sidebar-separator graph-sidebar-separator"></div>
+          <div class="section-title graph-presets-heading"><span>SCHNELLSTART</span><span class="sparkle">✳</span></div>
+          <div class="preset-list">
+            <button class="preset" data-preset="parabola"><span class="preset-icon preset-blue">⌁</span><span><strong>Parabel</strong><small>f(x) = x² − 4</small></span><span class="preset-arrow">↗</span></button>
+            <button class="preset" data-preset="trig"><span class="preset-icon preset-violet">∿</span><span><strong>Trigonometrie</strong><small>Sinus & Kosinus</small></span><span class="preset-arrow">↗</span></button>
+            <button class="preset" data-preset="polynomial"><span class="preset-icon preset-amber">x³</span><span><strong>Polynom 3. Grades</strong><small>Wendepunkt entdecken</small></span><span class="preset-arrow">↗</span></button>
+          </div>
+
+          <div class="sidebar-separator graph-sidebar-separator"></div>
+          <div class="section-title graph-parameters-heading"><span>PARAMETER</span><span class="parameter-tag">LIVE</span></div>
+          <div class="parameter-card">
+            <div class="parameter-heading"><span class="parameter-symbol">a</span><div><strong>Parameter a</strong><small>Wirkt auf Funktionen mit a</small></div><output id="parameter-value" for="parameter-slider">1.0</output></div>
+            <input id="parameter-slider" type="range" min="0.2" max="3" value="1" step="0.1" aria-label="Parameter a" />
+            <div class="range-labels"><span>0,2</span><span>1,6</span><span>3,0</span></div>
+          </div>
+          <div class="sidebar-foot"><span class="status-check">✓</span> Alle Berechnungen lokal im Browser</div>
+          </div>
+        </aside>
+
+        <nav class="module-nav zenith-tabs" aria-label="Mathematikmodule" role="tablist">
+          <button id="module-tab-geometry" type="button" class="module-tab zenith-tab active" role="tab" aria-controls="module-2d" aria-selected="true" tabindex="0" data-module="geometry">Geometrie 2D</button>
+          <button id="module-tab-graphing" type="button" class="module-tab zenith-tab" role="tab" aria-controls="module-2d" aria-selected="false" tabindex="-1" data-module="graphing">Graphing 2D</button>
+          <button id="module-tab-space3d" type="button" class="module-tab zenith-tab" role="tab" aria-controls="module-space3d" aria-selected="false" tabindex="-1" data-module="space3d">3D-Raum</button>
+          <button id="module-tab-cas" type="button" class="module-tab zenith-tab" role="tab" aria-controls="module-cas" aria-selected="false" tabindex="-1" data-module="cas">CAS</button>
+          <button id="module-tab-spreadsheet" type="button" class="module-tab zenith-tab" role="tab" aria-controls="module-spreadsheet" aria-selected="false" tabindex="-1" data-module="spreadsheet">Tabelle</button>
+          <button id="module-tab-script" type="button" class="module-tab zenith-tab" role="tab" aria-controls="module-script" aria-selected="false" tabindex="-1" data-module="script">Skripte</button>
+          <button id="module-tab-classroom" type="button" class="module-tab zenith-tab" role="tab" aria-controls="module-classroom" aria-selected="false" tabindex="-1" data-module="classroom">Unterricht</button>
+        </nav>
+
+        <main class="main-content">
+          <section id="module-2d" class="module-2d-panel" role="tabpanel" aria-labelledby="module-tab-geometry" tabindex="0">
+          <div class="page-heading">
+            <div><div class="breadcrumb">ZenithMath <span>/</span> Dynamische Geometrie <span>/</span> <strong>Arbeitsfläche 01</strong></div><h2 id="page-title"><span id="page-title-text">Konstruktion & Funktionen</span> <span class="autosave"><i></i> Live</span></h2><p id="page-description">Erstelle Figuren, bewege Punkte und beobachte geometrische Beziehungen.</p></div>
+            <div class="heading-tools">
+              <button class="tool-button active" id="graph-mode" title="Auswählen und verschieben"><svg viewBox="0 0 24 24"><path d="m5 3 14 10-7 1-3 7L5 3Z"/></svg></button>
+              <button class="tool-button" id="point-mode" title="Punkt setzen" aria-label="Punkt setzen">●</button>
+              <button class="tool-button" id="segment-mode" title="Strecke konstruieren" aria-label="Strecke konstruieren">╱</button>
+              <button class="tool-button" id="line-mode" title="Gerade konstruieren" aria-label="Gerade konstruieren">⟷</button>
+              <button class="tool-button" id="circle-mode" title="Kreis konstruieren" aria-label="Kreis konstruieren">◯</button>
+              <button class="tool-button" id="polygon-mode" title="Polygon konstruieren" aria-label="Polygon konstruieren">⬠</button>
+              <button class="tool-button" id="regular-polygon-mode" title="Regelmäßiges Polygon konstruieren" aria-label="Regelmäßiges Polygon konstruieren">⬡</button>
+              <button class="tool-button" id="midpoint-mode" title="Mittelpunkt konstruieren" aria-label="Mittelpunkt konstruieren">⊙</button>
+              <button class="tool-button" id="intersection-mode" title="Schnittpunkt konstruieren" aria-label="Schnittpunkt konstruieren">×</button>
+              <button class="tool-button" id="parallel-mode" title="Parallele konstruieren" aria-label="Parallele konstruieren">∥</button>
+              <button class="tool-button" id="perpendicular-mode" title="Senkrechte konstruieren" aria-label="Senkrechte konstruieren">⊥</button>
+              <button class="tool-button" id="angle-mode" title="Winkel messen" aria-label="Winkel messen">∠</button>
+              <span class="tool-divider"></span>
+              <button class="tool-button" id="undo-canvas" title="Rückgängig"><svg viewBox="0 0 24 24"><path d="M3 10h10a7 7 0 1 1-6.5 9.6M3 10l5-5m-5 5 5 5"/></svg></button>
+              <button class="tool-button" id="zoom-out" title="Herauszoomen"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M7.5 10.8h6.6"/></svg></button>
+              <span class="zoom-label" id="zoom-label">100%</span>
+              <button class="tool-button" id="zoom-in" title="Hineinzoomen"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5m-10.2-13v6.6m-3.3-3.3h6.6"/></svg></button>
+              <button class="tool-button" id="fit-view" title="Ansicht einpassen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg></button>
+              <button class="tool-button" id="reset-button" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+            </div>
+          </div>
+
+          <div class="canvas-card">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="graph-canvas" aria-label="Dynamisches Koordinatensystem für Geometriekonstruktionen und Funktionsgraphen"></canvas>
+              <div class="canvas-hint"><span class="mouse-icon">↔</span> Ziehe Punkte zum Verändern <span class="hint-dot">·</span> Scrollen zum Zoomen</div>
+              <div id="cursor-readout" class="cursor-readout" hidden></div>
+              <div class="canvas-coordinates" id="canvas-coordinates">x: −10 bis 10 <span>·</span> y: −6 bis 6</div>
+            </div>
+            <div class="canvas-footer">
+              <div class="legend" id="legend"></div>
+              <div class="canvas-footer-right"><button class="canvas-export" id="export-svg-button">↓ SVG</button><span class="render-status"><i></i> Live</span><span class="footer-divider"></span><span>Maßstab 1:1</span></div>
+            </div>
+          </div>
+
+          <section class="analysis-grid" aria-label="Analyse der aktiven Funktion">
+            <article class="analysis-card">
+              <div class="analysis-card-heading"><div class="analysis-icon derivative-icon">f′</div><div><h3>Ableitung</h3><span>Momentane Änderungsrate</span></div></div>
+              <div class="analysis-value" id="derivative-value">—</div>
+              <div class="analysis-caption" id="derivative-caption">f′(0) numerisch angenähert</div>
+              <div class="mini-chart" id="derivative-chart" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            </article>
+            <article class="analysis-card">
+              <div class="analysis-card-heading"><div class="analysis-icon integral-icon">∫</div><div><h3>Bestimmtes Integral</h3><span>Fläche unter der Kurve</span></div></div>
+              <div class="analysis-value" id="integral-value">—</div>
+              <div class="analysis-caption">∫<sub>−2</sub><sup>2</sup> f(x) dx <span class="integral-method">Simpson-Regel</span></div>
+              <div class="integral-bar"><span></span></div>
+            </article>
+            <article class="analysis-card roots-card">
+              <div class="analysis-card-heading"><div class="analysis-icon roots-icon">⊙</div><div><h3>Nullstellen</h3><span>Schnittpunkte mit der x-Achse</span></div></div>
+              <div class="roots-content" id="roots-content"></div>
+            </article>
+            <article class="analysis-card intersections-card">
+              <div class="analysis-card-heading"><div class="analysis-icon intersections-icon">×</div><div><h3>Graphenschnitt</h3><span>Gemeinsame Punkte sichtbarer Funktionen</span></div></div>
+              <div class="roots-content" id="function-intersections"></div>
+            </article>
+          </section>
+
+          <section class="table-card">
+            <div class="table-heading"><div><h3>Wertetabelle</h3><p>Funktionswerte im aktuellen Definitionsbereich</p></div><div class="table-controls"><label for="table-step">Schrittweite</label><select id="table-step"><option value="0.5">0,5</option><option value="1" selected>1,0</option><option value="2">2,0</option></select><button class="icon-button table-copy" id="copy-table" title="Tabelle kopieren" aria-label="Tabelle kopieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div></div>
+            <div class="table-scroll"><table><thead><tr><th>x</th><th id="table-heading-f">f(x)</th><th id="table-heading-g">g(x)</th><th id="table-heading-h">h(x)</th></tr></thead><tbody id="table-body"></tbody></table></div>
+            <div class="table-footer"><span id="table-range">11 Werte · x = −5 bis 5</span><button id="show-more" class="text-button">Mehr Werte anzeigen <span>↓</span></button></div>
+          </section>
+          <footer class="main-footer"><span>ZenithMath <span class="footer-version">v1.0</span></span><span>Für präzise Mathematik gemacht <span class="footer-star">✳</span></span></footer>
+          </section>
+
+          <div id="module-desk">
+            <section id="module-space3d" class="module-panel" data-panel="space3d" role="tabpanel" aria-labelledby="module-tab-space3d" tabindex="0" hidden>
+              <div class="module-heading"><div><span class="breadcrumb">ZenithMath / Raumgeometrie</span><h2>3D-Graphing</h2><p>Erkunde Flächen z = f(x,y) durch freies Drehen und Zoomen.</p></div><span class="module-chip">INTERAKTIVER WEBGL-VIEWPORT</span></div>
+              <div class="module-card surface-controls">
+                <label for="surface-expression">Fläche z =</label><input id="surface-expression" value="x^2 + y^2" spellcheck="false" aria-label="3D-Flächengleichung" />
+                <label for="surface-range">Bereich ±<output id="surface-range-label">5</output></label><input id="surface-range" type="range" min="2" max="10" value="5" aria-label="3D-Plotbereich" />
+                <button id="surface-plot" class="button button-primary">Fläche zeichnen</button>
+                <button id="surface-reset" class="button button-outline">Ansicht zurücksetzen</button>
+                <button id="surface-export-png" class="button button-outline">PNG exportieren</button>
+                <button id="surface-export-3d-json" class="button button-outline">3D-JSON</button>
+                <label class="button button-outline" for="surface-import-3d-json">3D-JSON laden</label>
+                <input id="surface-import-3d-json" type="file" accept="application/json,.json" hidden />
+                <button id="surface-export-obj" class="button button-outline">OBJ-Netz</button>
+                <button id="surface-export-stl" class="button button-outline">STL</button>
+                <button id="surface-export-ply" class="button button-outline">PLY</button>
+                <button id="surface-export-gltf" class="button button-outline">GLB</button>
+                <input id="surface-import-3d-mesh" type="file" accept=".ply,.stl,.glb,.gltf,model/gltf-binary" hidden />
+                <button id="surface-import-mesh-button" class="button button-outline" type="button">Mesh laden</button>
+              </div>
+              <div class="geometry3d-toolbar" role="toolbar" aria-label="Direkte 3D-Konstruktion">
+                <button type="button" class="geometry3d-mode active" data-geometry3d-mode="select" aria-label="3D-Punkt auswählen und verschieben">↖ Auswahl</button>
+                <button type="button" class="geometry3d-mode" data-geometry3d-mode="point" aria-label="3D-Punkt auf der Arbeitsfläche setzen">● Punkt</button>
+                <button type="button" class="geometry3d-mode" data-geometry3d-mode="line" aria-label="3D-Linie aus zwei Punkten">╱ Linie</button>
+                <button type="button" class="geometry3d-mode" data-geometry3d-mode="plane" aria-label="3D-Ebene aus drei Punkten">⬠ Ebene</button>
+                <button type="button" class="geometry3d-mode" data-geometry3d-mode="body" aria-label="3D-Körper aus Punkten">⬡ Körper</button>
+                <button type="button" class="geometry3d-mode" data-geometry3d-mode="circle" aria-label="3D-Kreis aus drei Punkten">◯ Kreis</button>
+                <button type="button" class="geometry3d-mode" data-geometry3d-mode="polygon" aria-label="3D-Polygon aus Punkten auswählen">⬡ Polygon</button>
+                <select id="geometry3d-body-kind" aria-label="Direkter Körpertyp"><option value="cuboid">Quader</option><option value="cube">Würfel</option><option value="pyramid">Pyramide</option><option value="prism">Prisma</option><option value="cylinder">Zylinder</option><option value="cone">Kegel</option><option value="sphere">Kugel</option></select>
+                <button id="geometry3d-finish-polygon" class="button button-outline" type="button">Polygon abschließen</button>
+                <label class="geometry3d-snap"><input id="geometry3d-snap" type="checkbox" /> Einrasten</label>
+                <input id="geometry3d-snap-spacing" type="number" min="0.01" max="100" step="0.01" value="1" aria-label="Einrastabstand" />
+                <select id="geometry3d-bool-operation" aria-label="Boolesche 3D-Operation"><option value="union">Vereinigung</option><option value="subtract">Differenz</option><option value="intersect">Schnitt</option></select>
+                <select id="geometry3d-bool-a" aria-label="Erster Boolescher Körper"></select>
+                <select id="geometry3d-bool-b" aria-label="Zweiter Boolescher Körper"></select>
+                <button id="geometry3d-bool-apply" class="button button-outline" type="button">Mesh-Boole</button>
+                <button id="geometry3d-undo" class="button button-outline" type="button" disabled>Rückgängig</button>
+                <button id="geometry3d-redo" class="button button-outline" type="button" disabled>Wiederholen</button>
+                <button type="button" class="button button-outline" data-geometry3d-view="xy">XY-Ansicht</button>
+                <button type="button" class="button button-outline" data-geometry3d-view="xz">XZ-Ansicht</button>
+                <button type="button" class="button button-outline" data-geometry3d-view="yz">YZ-Ansicht</button>
+              </div>
+              <div class="module-card geometry3d-macro-card">
+                <div class="module-section-heading"><div><h3>Makros & Arbeitsraum</h3><p>Lokale Werkzeuge, Versionshistorie und Live-Synchronisierung</p></div><span class="module-chip">LOKAL + SERVER</span></div>
+                <div class="geometry3d-line-controls">
+                  <button id="geometry3d-bezier-add" class="button button-outline" type="button">Bezier-Fläche erzeugen</button>
+                  <button id="geometry3d-nurbs-add" class="button button-outline" type="button">NURBS-Fläche erzeugen</button>
+                  <button id="geometry3d-nurbs-solid" class="button button-outline" type="button">NURBS-zu-Mesh</button>
+                  <input id="geometry3d-macro-name" maxlength="80" value="Mein 3D-Makro" aria-label="Makroname" />
+                  <button id="geometry3d-macro-save" class="button button-outline" type="button">Makro speichern</button>
+                  <select id="geometry3d-macro-list" aria-label="Gespeichertes Makro"></select>
+                  <button id="geometry3d-macro-run" class="button button-primary" type="button">Makro ausführen</button>
+                </div>
+                <div class="geometry3d-line-controls">
+                  <input id="geolab-room-id" maxlength="80" value="geolab-main" aria-label="ZenithMath-Raum-ID" />
+                  <button id="geolab-auth-login" class="button button-outline" type="button">Mit Schulkonto anmelden</button>
+                  <button id="geolab-room-connect" class="button button-outline" type="button">Raum verbinden</button>
+                  <button id="geolab-room-save" class="button button-primary" type="button">Synchronisieren</button>
+                  <button id="geolab-version-save" class="button button-outline" type="button">Version speichern</button>
+                  <select id="geolab-version-list" aria-label="Lokale Versionshistorie"></select>
+                  <button id="geolab-version-restore" class="button button-outline" type="button">Version laden</button>
+                  <button id="geolab-protocol-export" class="button button-outline" type="button">Konstruktionsprotokoll</button>
+                  <input id="geolab-user-name" maxlength="80" value="Lokaler Nutzer" aria-label="Nutzername" />
+                  <select id="geolab-user-role" aria-label="Raumrolle"><option value="viewer">Betrachter</option><option value="editor">Bearbeiter</option></select>
+                  <input id="geolab-target-user" maxlength="256" value="" aria-label="OIDC-Konto-ID oder Nutzername für Rechteänderung" placeholder="OIDC-Konto-ID oder Nutzername" />
+                  <button id="geolab-lock-object" class="button button-outline" type="button">Objekt sperren</button>
+                  <button id="geolab-unlock-object" class="button button-outline" type="button">Sperre lösen</button>
+                  <button id="geolab-set-role" class="button button-outline" type="button">Rechte ändern</button>
+                </div>
+                <div id="geolab-collaboration-status" class="vector3d-result" aria-live="polite">Lokaler 3D-Arbeitsraum bereit.</div>
+              </div>
+              <div class="module-card geometry3d-card">
+                <div class="module-section-heading"><div><h3>3D-Punkte</h3><p>Koordinaten zwischen −1000 und 1000</p></div><span id="geometry3d-point-count" class="module-chip">0 PUNKTE</span></div>
+                <div class="geometry3d-inputs">
+                  <label for="geometry3d-point-x">x</label><input id="geometry3d-point-x" type="number" step="any" value="1" />
+                  <label for="geometry3d-point-y">y</label><input id="geometry3d-point-y" type="number" step="any" value="2" />
+                  <label for="geometry3d-point-z">z</label><input id="geometry3d-point-z" type="number" step="any" value="3" />
+                  <button id="geometry3d-add-point" class="button button-primary">Punkt hinzufügen</button>
+                </div>
+                <div id="geometry3d-point-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Vektoren</h3><p>Komponenten vom Ursprung</p></div><span id="geometry3d-vector-count" class="module-chip">0 VEKTOREN</span></div>
+                <div class="geometry3d-inputs">
+                  <label for="geometry3d-vector-x">vx</label><input id="geometry3d-vector-x" type="number" step="any" value="2" />
+                  <label for="geometry3d-vector-y">vy</label><input id="geometry3d-vector-y" type="number" step="any" value="1" />
+                  <label for="geometry3d-vector-z">vz</label><input id="geometry3d-vector-z" type="number" step="any" value="0" />
+                  <button id="geometry3d-add-vector" class="button button-primary">Vektor hinzufügen</button>
+                </div>
+                <div id="geometry3d-vector-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>Vektorrechnung</h3><p>Betrag, Addition, Subtraktion, Skalar- und Kreuzprodukt</p></div><span class="module-chip">3D-VEKTOR</span></div>
+                <div class="vector3d-controls">
+                  <select id="vector3d-operation" aria-label="Vektoroperation"><option value="add">Addition u + v</option><option value="subtract">Subtraktion u − v</option><option value="dot">Skalarprodukt u · v</option><option value="cross">Kreuzprodukt u × v</option><option value="length">Betrag |u|</option><option value="unit">Einheitsvektor û</option></select>
+                  <select id="vector3d-first" aria-label="Erster 3D-Vektor"></select>
+                  <select id="vector3d-second" aria-label="Zweiter 3D-Vektor"></select>
+                  <button id="vector3d-calculate" class="button button-primary">Berechnen</button>
+                </div>
+                <div id="vector3d-result" class="vector3d-result" aria-live="polite">Wähle eine Operation und zwei Vektoren.</div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>Ebenengleichung</h3><p>Aus drei Punkten als Koordinaten- oder Normalenform</p></div><span class="module-chip">3D-EBENE</span></div>
+                <div class="geometry3d-line-controls">
+                  <select id="plane3d-a" aria-label="Erster Ebenenpunkt"></select>
+                  <select id="plane3d-b" aria-label="Zweiter Ebenenpunkt"></select>
+                  <select id="plane3d-c" aria-label="Dritter Ebenenpunkt"></select>
+                  <button id="plane3d-calculate" class="button button-primary">Ebenengleichung berechnen</button>
+                </div>
+                <div id="plane3d-result" class="vector3d-result" aria-live="polite">Wähle drei nicht kollineare Punkte.</div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>Abstände & Schnittwinkel</h3><p>Punkt–Gerade, Punkt–Ebene, Geraden- und Ebenenwinkel</p></div><span class="module-chip">3D-MASS</span></div>
+                <div class="vector3d-controls">
+                  <select id="advanced3d-operation" aria-label="Erweiterte 3D-Messung"><option value="point-line">Punkt–Gerade-Abstand</option><option value="point-plane">Punkt–Ebenen-Abstand</option><option value="line-angle">Geradenwinkel</option><option value="line-line-distance">Geradenabstand</option><option value="plane-normal-angle">Gerade–Ebenen-Winkel</option><option value="plane-plane">Ebenen-Schnittgerade</option><option value="sphere-plane">Kugel–Ebenen-Kreis</option><option value="sphere-line">Kugel–Linien-Schnitt</option><option value="sphere-sphere">Kugel–Kugel-Schnitt</option><option value="circle-circle">Kreis–Kreis-Schnitt</option><option value="plane-solid">Ebene–Polyeder-Schnitt</option></select>
+                  <select id="advanced3d-a" aria-label="Erstes 3D-Objekt"></select>
+                  <select id="advanced3d-b" aria-label="Zweites 3D-Objekt"></select>
+                  <button id="advanced3d-calculate" class="button button-primary">Berechnen</button>
+                </div>
+                <div id="advanced3d-result" class="vector3d-result" aria-live="polite">Wähle ein Objektpaar und berechne das Ergebnis.</div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Gleichungen</h3><p>Gerade und Ebene aus vorhandenen Objekten</p></div><span class="module-chip">PARAMETERFORM</span></div>
+                <div class="vector3d-controls">
+                  <select id="advanced3d-line-equation" aria-label="Gerade für Gleichung"></select>
+                  <select id="advanced3d-plane-equation" aria-label="Ebene für Gleichung"></select>
+                  <button id="advanced3d-equation-calculate" class="button button-primary">Gleichungen berechnen</button>
+                </div>
+                <div id="advanced3d-equation-result" class="vector3d-result" aria-live="polite">Wähle Linie oder Ebene.</div>
+                <div class="geometry3d-equation-input">
+                  <h4>Gerade eingeben: Stützpunkt + t · Richtung</h4>
+                  <div class="geometry3d-inputs">
+                    <label for="line3d-point-x">Pₓ</label><input id="line3d-point-x" type="number" step="any" value="0" />
+                    <label for="line3d-point-y">Pᵧ</label><input id="line3d-point-y" type="number" step="any" value="0" />
+                    <label for="line3d-point-z">Pz</label><input id="line3d-point-z" type="number" step="any" value="0" />
+                    <label for="line3d-direction-x">vₓ</label><input id="line3d-direction-x" type="number" step="any" value="1" />
+                    <label for="line3d-direction-y">vᵧ</label><input id="line3d-direction-y" type="number" step="any" value="0" />
+                    <label for="line3d-direction-z">vz</label><input id="line3d-direction-z" type="number" step="any" value="0" />
+                    <button id="line3d-equation-add" class="button button-outline">Gerade aus Eingabe erzeugen</button>
+                  </div>
+                  <h4>Ebene eingeben (z. B. 2x - y + z = 4)</h4>
+                  <div class="geometry3d-line-controls">
+                    <input id="plane3d-equation-input" aria-label="Ebenengleichung eingeben" value="x + y + z = 1" />
+                    <button id="plane3d-equation-add" class="button button-outline">Ebene aus Gleichung erzeugen</button>
+                  </div>
+                  <button id="plane3d-equation-cas" class="button button-outline" type="button">x-Achsenabschnitt der gewählten Ebene im CAS lösen</button>
+                </div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Linien</h3><p>Durch zwei vorhandene Punkte</p></div><span id="geometry3d-line-count" class="module-chip">0 LINIEN</span></div>
+                <div class="geometry3d-line-controls">
+                  <select id="geometry3d-line-from" aria-label="Startpunkt der 3D-Linie"></select>
+                  <select id="geometry3d-line-to" aria-label="Endpunkt der 3D-Linie"></select>
+                  <button id="geometry3d-add-line" class="button button-primary">Linie hinzufügen</button>
+                </div>
+                <div id="geometry3d-line-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Ebenen</h3><p>Durch drei vorhandene Punkte</p></div><span id="geometry3d-plane-count" class="module-chip">0 EBENEN</span></div>
+                <div class="geometry3d-line-controls">
+                  <select id="geometry3d-plane-a" aria-label="Erster Ebenenpunkt"></select>
+                  <select id="geometry3d-plane-b" aria-label="Zweiter Ebenenpunkt"></select>
+                  <select id="geometry3d-plane-c" aria-label="Dritter Ebenenpunkt"></select>
+                  <button id="geometry3d-add-plane" class="button button-primary">Ebene hinzufügen</button>
+                </div>
+                <div id="geometry3d-plane-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Körper</h3><p>Quader/Würfel und Pyramide/Prisma</p></div><span id="geometry3d-solid-count" class="module-chip">0 KÖRPER</span></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-solid-kind" aria-label="Körpertyp"><option value="cuboid">Quader</option><option value="cube">Würfel</option><option value="pyramid">Pyramide</option><option value="prism">Prisma</option><option value="cylinder">Zylinder</option><option value="cone">Kegel</option><option value="sphere">Kugel</option></select>
+                  <select id="geometry3d-solid-a" aria-label="Erster Körperpunkt"></select>
+                  <select id="geometry3d-solid-b" aria-label="Zweiter Körperpunkt"></select>
+                  <select id="geometry3d-solid-c" aria-label="Dritter Körperpunkt"></select>
+                  <select id="geometry3d-solid-d" aria-label="Vierter Körperpunkt"></select>
+                  <select id="geometry3d-solid-e" aria-label="Fünfter Körperpunkt"></select>
+                  <button id="geometry3d-add-solid" class="button button-primary">Körper hinzufügen</button>
+                </div>
+                <div id="geometry3d-solid-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>Polygone & Extrusion</h3><p>Freie ebene Polygone als Prisma extrudieren</p></div><span id="geometry3d-polygon-count" class="module-chip">0 POLYGONE</span></div>
+                <div id="geometry3d-polygon-list" class="geometry3d-list"></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-extrude-polygon" aria-label="Zu extrudierendes Polygon"></select>
+                  <input id="geometry3d-extrude-height" type="number" step="any" value="1" aria-label="Extrusionshöhe entlang z" />
+                  <button id="geometry3d-add-extrusion" class="button button-primary">Prisma extrudieren</button>
+                </div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Schnitte</h3><p>Linien–Ebene, Ebenen–Ebenen, Linien–Linien</p></div><span id="geometry3d-intersection-count" class="module-chip">0 SCHNITTE</span></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-intersection-kind" aria-label="Schnitttyp"><option value="line-plane">Linie–Ebene</option><option value="plane-plane">Ebene–Ebene</option><option value="line-line">Linie–Linie</option><option value="sphere-plane">Kugel–Ebene</option><option value="sphere-sphere">Kugel–Kugel</option><option value="plane-solid">Ebene–Polyeder</option></select>
+                  <select id="geometry3d-intersection-first" aria-label="Erstes Schnittobjekt"></select>
+                  <select id="geometry3d-intersection-second" aria-label="Zweites Schnittobjekt"></select>
+                  <button id="geometry3d-add-intersection" class="button button-primary">Schnitt erzeugen</button>
+                </div>
+                <div id="geometry3d-intersection-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Parallel/Senkrecht</h3><p>Parallele, Lot und senkrechte Ebenen</p></div><span id="geometry3d-construction-count" class="module-chip">0 KONSTRUKTIONEN</span></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-construction-kind" aria-label="3D-Konstruktion"><option value="parallel-line">Parallele Gerade</option><option value="perpendicular-line">Senkrechte Gerade</option><option value="normal-line">Lot auf Ebene</option><option value="parallel-plane">Parallele Ebene</option><option value="perpendicular-plane">Senkrechte Ebene</option><option value="tangent-plane">Tangentialebene an Kugel</option><option value="tangent-line-sphere">Tangente an Kugel</option><option value="tangent-line-circle">Tangente an 3D-Kreis</option></select>
+                  <select id="geometry3d-construction-reference" aria-label="Referenzlinie oder Referenzebene"></select>
+                  <select id="geometry3d-construction-through" aria-label="Durchgangspunkt"></select>
+                  <select id="geometry3d-construction-direction" aria-label="Richtungspunkt für Kugeltangente"></select>
+                  <button id="geometry3d-add-construction" class="button button-primary">Konstruktion erzeugen</button>
+                </div>
+                <div id="geometry3d-construction-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Kreise</h3><p>Abhängig von Kugel und Ebene</p></div><span id="geometry3d-circle-count" class="module-chip">0 KREISE</span></div>
+                <div id="geometry3d-circle-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Transformationen</h3><p>Translation, Rotation, Spiegelung, Skalierung</p></div><span id="geometry3d-transform-count" class="module-chip">0 TRANSFORMATIONEN</span></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-transform-kind" aria-label="Transformation"><option value="translate">Translation</option><option value="rotate">Rotation</option><option value="reflect">Spiegelung</option><option value="scale">Skalierung</option></select>
+                  <select id="geometry3d-transform-source-kind" aria-label="Quelltyp"><option value="point">Punkt</option><option value="solid">Körper</option></select>
+                  <select id="geometry3d-transform-source" aria-label="Transformationsquelle"></select>
+                  <select id="geometry3d-transform-vector" aria-label="Translationsvektor"></select>
+                  <select id="geometry3d-transform-line" aria-label="Rotationsachse"></select>
+                  <select id="geometry3d-transform-plane" aria-label="Spiegelebene"></select>
+                  <input id="geometry3d-transform-angle" type="number" step="any" value="90" aria-label="Rotationswinkel in Grad" />
+                  <input id="geometry3d-transform-factor" type="number" step="any" value="2" aria-label="Skalierungsfaktor" />
+                  <button id="geometry3d-add-transform" class="button button-primary">Transformieren</button>
+                </div>
+                <div id="geometry3d-transform-list" class="geometry3d-list"></div>
+                <div class="module-section-heading geometry3d-vector-heading"><div><h3>3D-Messungen</h3><p>Länge, Winkel, Dreieckfläche, Volumen</p></div><span id="geometry3d-measure-count" class="module-chip">0 MESSUNGEN</span></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-measure-kind" aria-label="Messung"><option value="distance">Länge</option><option value="angle">Winkel</option><option value="area">Dreieckfläche</option><option value="volume">Volumen</option></select>
+                  <select id="geometry3d-measure-a" aria-label="Erster Messpunkt"></select>
+                  <select id="geometry3d-measure-b" aria-label="Zweiter Messpunkt"></select>
+                  <select id="geometry3d-measure-c" aria-label="Dritter Messpunkt"></select>
+                  <select id="geometry3d-measure-solid" aria-label="Messkörper"></select>
+                  <button id="geometry3d-add-measure" class="button button-primary">Messen</button>
+                </div>
+                <div id="geometry3d-measure-list" class="geometry3d-list"></div>
+              </div>
+              <div class="module-card surface-card"><div class="surface-canvas-wrap"><canvas id="surface-canvas" aria-label="2D-Canvas-Fallback für die 3D-Funktionsfläche"></canvas><canvas id="surface-webgl-canvas" aria-label="Interaktiver GPU-3D-Viewport"></canvas><div class="surface-hint">Ziehen zum Drehen <span>·</span> Mausrad zum Zoomen</div></div><div id="surface-status" class="module-status">z = x² + y²</div></div>
+              <div class="module-card geometry3d-multi-views">
+                <div class="module-section-heading"><div><h3>Synchronisierte 2D-Projektionen</h3><p>XY-, XZ- und YZ-Ansicht derselben 3D-Konstruktion</p></div><span class="module-chip">ORTHOGONAL</span></div>
+                <div class="geometry3d-view-grid">
+                  <div><strong>XY</strong><canvas id="geometry3d-view-xy" aria-label="Orthogonale XY-Ansicht"></canvas></div>
+                  <div><strong>XZ</strong><canvas id="geometry3d-view-xz" aria-label="Orthogonale XZ-Ansicht"></canvas></div>
+                  <div><strong>YZ</strong><canvas id="geometry3d-view-yz" aria-label="Orthogonale YZ-Ansicht"></canvas></div>
+                </div>
+              </div>
+              <div class="module-card geometry3d-section-card">
+                <div class="module-section-heading"><div><h3>2D-Schnittansicht</h3><p>Ebene schneidet ausgewähltes Polyeder; Touch, Maus und Stift werden unterstützt.</p></div><span class="module-chip">LOKAL</span></div>
+                <div class="geometry3d-solid-controls">
+                  <select id="geometry3d-section-plane" aria-label="Schnittebene auswählen"></select>
+                  <select id="geometry3d-section-solid" aria-label="Polyeder für Schnitt auswählen"></select>
+                  <button id="geometry3d-section-calculate" class="button button-outline">Schnitt aktualisieren</button>
+                </div>
+                <canvas id="geometry3d-section-canvas" aria-label="Zweidimensionale Polyederschnittansicht"></canvas>
+                <div id="geometry3d-section-result" class="vector3d-result" aria-live="polite">Wähle eine Ebene und ein Polyeder.</div>
+              </div>
+              <div class="module-card module-note"><strong>3D-Werkzeuge</strong><span>Die interaktive 3D-Szene wird lokal per WebGL gerendert. Funktion, Koordinaten und Ansichten bleiben direkt veränderbar.</span></div>
+            </section>
+
+            <section id="module-cas" class="module-panel" data-panel="cas" role="tabpanel" aria-labelledby="module-tab-cas" tabindex="0" hidden>
+              <div class="module-heading"><div><span class="breadcrumb">ZenithMath / Symbolisches Rechnen</span><h2>Computer-Algebra-System</h2><p>Terme vereinfachen, ableiten, integrieren und numerisch untersuchen.</p></div><span class="module-chip">LOKAL · OHNE EVAL</span></div>
+              <div class="module-card cas-workspace">
+                <label class="module-label" for="cas-expression">Mathematischer Ausdruck</label>
+                <textarea id="cas-expression" spellcheck="false" rows="2" aria-label="CAS-Ausdruck">x^3 - 3x</textarea>
+                <p class="cas-input-hint">Gleichungen mit einem Gleichheitszeichen eingeben, zum Beispiel <code>x^2 = 4</code>. Für partielle Ableitungen und Stammfunktionen die Symbolvariable wählen, etwa für <code>x*y</code>.</p>
+                <div class="cas-parameter-grid">
+                  <label for="cas-symbol-variable">Symbolvariable<select id="cas-symbol-variable"><option value="x" selected>x</option><option value="y">y</option><option value="z">z</option><option value="t">t</option></select></label>
+                  <label for="cas-at-value">Einsetzungswert / Entwicklungspunkt<input id="cas-at-value" type="number" value="2" step="any" /></label>
+                  <label for="cas-limit-direction">Grenzwertseite<select id="cas-limit-direction"><option value="both">Beidseitig</option><option value="left">Linksseitig</option><option value="right">Rechtsseitig</option></select></label>
+                  <label for="cas-integral-lower">Integral von<input id="cas-integral-lower" type="number" value="0" step="any" /></label>
+                  <label for="cas-integral-upper">Integral bis<input id="cas-integral-upper" type="number" value="1" step="any" /></label>
+                  <label for="cas-root-min">Nullstellensuche von<input id="cas-root-min" type="number" value="-10" step="any" /></label>
+                  <label for="cas-root-max">Nullstellensuche bis<input id="cas-root-max" type="number" value="10" step="any" /></label>
+                  <label for="cas-taylor-order">Taylorordnung 0 bis 8<input id="cas-taylor-order" type="number" min="0" max="8" value="5" step="1" /></label>
+                </div>
+                <div class="cas-controls">
+                  <button type="button" class="button button-outline" data-cas-action="simplify">Vereinfachen</button>
+                  <button type="button" class="button button-primary" data-cas-action="differentiate">Symbolisch ableiten</button>
+                  <button type="button" class="button button-outline" data-cas-action="numeric-derivative">Numerisch ableiten</button>
+                  <button type="button" class="button button-outline" data-cas-action="integrate">Stammfunktion</button>
+                  <button type="button" class="button button-outline" data-cas-action="definite-integral">Bestimmtes Integral</button>
+                  <button type="button" class="button button-outline" data-cas-action="taylor">Taylorpolynom</button>
+                  <button type="button" class="button button-outline" data-cas-action="solve">Gleichung lösen</button>
+                  <button type="button" class="button button-outline" data-cas-action="evaluate">Einsetzen</button>
+                  <button type="button" class="button button-outline" data-cas-action="factor">Polynom faktorisieren</button>
+                  <button type="button" class="button button-outline" data-cas-action="limit">Grenzwert ermitteln</button>
+                </div>
+              </div>
+              <div class="module-card cas-workspace">
+                <h3>Mehrdimensionale Analysis</h3>
+                <p class="cas-input-hint">Gradient, Hesse-Matrix und Jacobi-Matrix verwenden symbolische Ableitungen. Mehrfachintegrale nutzen tensorproduktierte Simpson-Näherung mit maximal einer Million Stützstellen.</p>
+                <label class="module-label" for="cas-multivariable-expression">Skalares Feld f(x, y, z)</label>
+                <textarea id="cas-multivariable-expression" spellcheck="false" rows="2">x^2 + x*y + y^2</textarea>
+                <div class="cas-parameter-grid">
+                  <label for="cas-multivariable-variables">Variablen, mit Semikolon getrennt<input id="cas-multivariable-variables" value="x; y" /></label>
+                  <label for="cas-multivariable-coordinates">Auswertungspunkt in gleicher Reihenfolge<input id="cas-multivariable-coordinates" value="1; 2" /></label>
+                  <label for="cas-multivariable-x-lower">x-Untergrenze<input id="cas-multivariable-x-lower" type="number" value="0" step="any" /></label>
+                  <label for="cas-multivariable-x-upper">x-Obergrenze<input id="cas-multivariable-x-upper" type="number" value="1" step="any" /></label>
+                  <label for="cas-multivariable-y-lower">y-Untergrenze<input id="cas-multivariable-y-lower" type="number" value="0" step="any" /></label>
+                  <label for="cas-multivariable-y-upper">y-Obergrenze<input id="cas-multivariable-y-upper" type="number" value="1" step="any" /></label>
+                  <label for="cas-multivariable-z-lower">z-Untergrenze<input id="cas-multivariable-z-lower" type="number" value="0" step="any" /></label>
+                  <label for="cas-multivariable-z-upper">z-Obergrenze<input id="cas-multivariable-z-upper" type="number" value="1" step="any" /></label>
+                  <label for="cas-multivariable-intervals">Simpson-Intervalle<input id="cas-multivariable-intervals" type="number" min="2" max="128" step="2" value="16" /></label>
+                </div>
+                <div class="cas-controls">
+                  <button type="button" class="button button-outline" data-multivariable-action="gradient">Gradient</button>
+                  <button type="button" class="button button-outline" data-multivariable-action="hessian">Hesse-Matrix</button>
+                  <button type="button" class="button button-outline" data-multivariable-action="integrate">Mehrfachintegral</button>
+                  <button type="button" class="button button-outline" data-multivariable-action="minimize">Box-beschränkt minimieren</button>
+                </div>
+                <label class="module-label" for="cas-vector-field">Vektorfeld, eine Komponente pro Zeile</label>
+                <textarea id="cas-vector-field" spellcheck="false" rows="3">x^2 + x*y + y^2
+x - y</textarea>
+                <button type="button" class="button button-outline" data-multivariable-action="jacobian">Jacobi-Matrix berechnen</button>
+              </div>
+              <div class="module-card cas-results"><div class="module-section-heading"><h3>Ergebnisse</h3><button id="cas-clear" class="text-button">Verlauf leeren</button></div><div id="cas-output" class="cas-output" aria-live="polite"></div></div>
+              <div class="module-card module-note"><strong>CAS-Grenzen</strong><span>Lineare und quadratische Gleichungen werden algebraisch gelöst. Höhere Polynome und transzendente Gleichungen werden numerisch im eingestellten Intervall untersucht. Rationale-polynomiale Grenzwerte bis Grad 8 werden algebraisch mit Gleitkommaarithmetik ausgewertet; andere Grenzwerte bleiben numerische Näherungen. Bestimmte Integrale nutzen Simpson-Näherung; Taylorpolynome setzen unterstützte symbolische Ableitungen voraus. Ergebnisse sind keine formalen Beweise.</span></div>
+            </section>
+
+            <section id="module-spreadsheet" class="module-panel" data-panel="spreadsheet" role="tabpanel" aria-labelledby="module-tab-spreadsheet" tabindex="0" hidden>
+              <div class="module-heading"><div><span class="breadcrumb">ZenithMath / Daten</span><h2>Tabellenkalkulation</h2><p>Zellen, abhängige Formeln und nachvollziehbare Bezüge.</p></div><span class="module-chip">12 × 8 ZELLEN</span></div>
+              <div class="module-card sheet-card">
+                <div class="sheet-toolbar"><span id="sheet-selection">A1</span><label for="sheet-formula">fx</label><input id="sheet-formula" aria-label="Zelleninhalt oder Formel" /><button id="sheet-apply" class="button button-primary">Übernehmen</button><button id="sheet-add-row" class="button button-outline">+ Zeile</button><button id="sheet-export" class="button button-outline">CSV exportieren</button></div>
+                <div class="sheet-scroll"><table id="sheet-grid" class="sheet-grid" aria-label="Tabellenkalkulation"></table></div>
+                <div class="sheet-footer"><span id="sheet-status">Formeln: =A1+B1 · =SUM(A1:A5) · =AVERAGE(B1:B5)</span><button id="sheet-clear" class="text-button">Tabelle leeren</button></div>
+              </div>
+              <div class="module-card module-note"><strong>Formeln</strong><span>Unterstützt Zellbezüge, kreisbezugs-geschützte Berechnung und SUM / AVERAGE / MIN / MAX / COUNT für Zellbereiche. Ausdrücke verwenden denselben sicheren Mathe-Parser wie der CAS.</span></div>
+            </section>
+
+            <section id="module-script" class="module-panel" data-panel="script" role="tabpanel" aria-labelledby="module-tab-script" tabindex="0" hidden>
+              <div class="module-heading"><div><span class="breadcrumb">ZenithMath / Programmierung</span><h2>Skripte & Automatisierung</h2><p>Lokale, reproduzierbare Berechnungen ohne dynamische Codeausführung.</p></div><span class="module-chip">GLJS · OHNE EVAL</span></div>
+              <div class="script-grid">
+                <section class="module-card script-editor-card">
+                  <div class="module-section-heading"><div><h3>Skript</h3><p>Variablen, Schleifen, Arrays und Matrizen</p></div><span class="module-chip">.GLJS</span></div>
+                  <textarea id="script-editor" class="script-editor" spellcheck="false" aria-label="ZenithMath-Skript">// ZenithMath-Skript
+let x = linspace(0, 10, 11)
+let y = [1, 2, 3, 4, 5]
+print(mean(y))
+print(dot([1, 2, 3], [4, 5, 6]))</textarea>
+                  <div class="script-actions"><button id="script-run" class="button button-primary" type="button">Ausführen</button><button id="script-example" class="button button-outline" type="button">Beispiel laden</button><button id="script-clear" class="button button-outline" type="button">Ausgabe leeren</button><button id="script-import" class="button button-outline" type="button">Importieren</button><input id="script-import-file" type="file" accept=".gljs,.txt,text/plain" hidden /><button id="script-export" class="button button-outline" type="button">Exportieren</button></div>
+                  <div class="script-actions"><button id="matlab-mat-export" class="button button-outline" type="button">MATLAB .mat exportieren</button><label class="button button-outline" for="matlab-mat-import">MATLAB .mat importieren</label><input id="matlab-mat-import" type="file" accept=".mat,application/octet-stream" hidden /><button id="geogebra-ggb-export" class="button button-outline" type="button">GeoGebra .ggb exportieren</button><label class="button button-outline" for="geogebra-ggb-import">GeoGebra .ggb importieren</label><input id="geogebra-ggb-import" type="file" accept=".ggb,application/zip" hidden /></div>
+                  <div class="script-actions"><button id="compat-matlab-export" class="button button-outline" type="button">MATLAB-JSON</button><button id="compat-geogebra-export" class="button button-outline" type="button">GeoGebra-JSON</button><button id="compat-notebook-export" class="button button-outline" type="button">Notebook</button></div>
+                  <div class="script-actions script-benchmark-controls">
+                    <label for="script-benchmark-size">Matrixgröße<select id="script-benchmark-size"><option value="64">64 × 64</option><option value="128" selected>128 × 128</option><option value="192">192 × 192</option></select></label>
+                    <label for="script-benchmark-workers">CPU-Worker<select id="script-benchmark-workers"><option value="auto" selected>Automatisch</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
+                    <button id="script-parallel-benchmark" class="button button-outline" type="button">CPU-/GPU-Parallelbenchmark</button>
+                    <button id="script-benchmark-export" class="button button-outline" type="button" disabled>Benchmarkbericht exportieren</button>
+                  </div>
+                  <p class="script-benchmark-privacy">Der optionale JSON-Bericht enthält Laufzeiten, Browserkennung und logische Prozessorkerne. Er wird nur auf ausdrücklichen Export lokal heruntergeladen.</p>
+                </section>
+                <section class="module-card script-output-card">
+                  <div class="module-section-heading"><div><h3>Ausführung</h3><p>Ausgabe und Variablen</p></div><span class="module-chip">5.000 BEFEHLE</span></div>
+                  <div id="script-output" class="script-output" aria-live="polite"></div>
+                </section>
+              </div>
+              <div class="module-card module-note"><strong>Skriptfunktionen</strong><span>Unterstützt Zuweisungen, Schleifen, print(), linspace(), sum(), mean(), diff(), cumsum(), trapz(), polyval(), convolve(), conv2(), movavg(), random(), ar1(), neural(), montecarlo(), Matrixoperationen, Eigenwerte, Pseudoinverse, Kondition, lineare Systeme, polyfit(), fft(), CSR-Sparse-Matrizen mit cg() für symmetrische positiv definite Systeme, beschränkte kleine MILP-Modelle mit milp(c, A, b, untereGrenzen, obereGrenzen, ganzzahligeIndizes), ODE-RK4 mit der Signatur oderk4(y0, "f(t,y)", t0, tf, Schritte) sowie 1D-/2D-Wärmeleitung mit heat1d() und heat2d(). Der CPU-/GPU-Benchmark vergleicht Worker-, WebGPU- und serielle Matrixmultiplikation, prüft numerische Abweichungen und zeigt lokale Laufzeiten. Arraywerte verwenden eckige Klammern. Der Interpreter wertet keine JavaScript- oder systemnahe Eingabe aus.</span></div>
+            </section>
+
+            <section id="module-classroom" class="module-panel" data-panel="classroom" role="tabpanel" aria-labelledby="module-tab-classroom" tabindex="0" hidden>
+              <div class="module-heading"><div><span class="breadcrumb">ZenithMath / Lernraum</span><h2>Unterricht & Prüfungsmodus</h2><p>Lokale Übungen und OIDC-geschützte Kursräume mit serverseitig kontrollierter Prüfungszeit.</p></div><span class="module-chip">LOKAL + OIDC</span></div>
+              <div class="classroom-grid">
+                <section class="module-card task-editor"><div class="module-section-heading"><h3>Aufgabe erstellen</h3><span>Bleibt auf diesem Gerät</span></div><form id="task-form"><label for="task-title">Titel</label><input id="task-title" maxlength="70" required placeholder="z. B. Quadratische Funktion" /><label for="task-prompt">Aufgabenstellung</label><textarea id="task-prompt" maxlength="1000" required rows="4" placeholder="Formuliere die Aufgabe …"></textarea><label for="task-answer">Musterlösung / Sollantwort</label><input id="task-answer" maxlength="200" required placeholder="Zahl oder kurze Textantwort" /><div class="task-form-actions"><label for="task-points">Punkte <input id="task-points" type="number" min="1" max="100" value="5" /></label><button class="button button-primary" type="submit">Aufgabe speichern</button></div></form></section>
+                <section class="module-card exam-card"><div class="module-section-heading"><h3>Lokales Training</h3><span class="parameter-tag">OHNE ÜBERTRAGUNG</span></div><p>Starte eine lokale Trainingssitzung mit sichtbarem Countdown. Es werden keine Daten an einen Server übertragen.</p><div class="exam-controls"><label for="exam-duration">Dauer</label><select id="exam-duration"><option value="15">15 Minuten</option><option value="30" selected>30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select><button id="exam-start" class="button button-primary">Training starten</button></div><div id="exam-clock" class="exam-clock" aria-live="polite">30:00</div><button id="exam-stop" class="text-button" disabled>Sitzung beenden</button></section>
+              </div>
+              <div class="module-card task-list-card"><div class="module-section-heading"><div><h3>Aufgabenpool</h3><p id="task-count">0 Aufgaben</p></div><div class="task-pool-actions"><button id="task-import" class="button button-outline" type="button">Aufgaben importieren</button><input id="task-import-file" type="file" accept="application/json,.json" aria-label="Aufgaben-JSON importieren" hidden /><button id="task-export" class="button button-outline" type="button">Aufgaben exportieren</button></div></div><div id="task-list" class="task-list"></div></div>
+              <section class="module-card classroom-server-card" aria-labelledby="classroom-server-title">
+                <div class="module-section-heading"><div><h3 id="classroom-server-title">Geteilter Kursraum</h3><p>OIDC-Konto erforderlich; Lehrkraft- und Lernendenrechte werden vom Backend geprüft.</p></div><span class="module-chip">SERVERSEITIG</span></div>
+                <div class="classroom-auth-row"><p id="classroom-auth-status" role="status" aria-live="polite">Anmeldestatus wird geprüft …</p><div><button id="classroom-login" class="button button-primary" type="button" hidden>Mit Schulkonto anmelden</button><button id="classroom-logout" class="button button-outline" type="button" hidden>Abmelden</button></div></div>
+                <form id="classroom-create-form" class="classroom-room-controls" hidden><label for="classroom-title">Neuer Kursraum</label><input id="classroom-title" maxlength="80" required placeholder="z. B. Mathematik 10a" /><button class="button button-primary" type="submit">Kursraum erstellen</button></form>
+                <div class="classroom-room-controls"><label for="classroom-room-code">Raumcode</label><input id="classroom-room-code" maxlength="80" autocomplete="off" placeholder="Raumcode eingeben oder erstellen" /><button id="classroom-room-load" class="button button-outline" type="button">Kursraum öffnen</button><button id="classroom-room-refresh" class="button button-outline" type="button" hidden>Aktualisieren</button></div>
+                <div id="classroom-room-content" class="classroom-room-content" aria-live="polite"></div>
+                <div id="classroom-teacher-controls" class="classroom-room-controls" hidden><label for="classroom-exam-duration">Prüfungsdauer</label><select id="classroom-exam-duration"><option value="5">5 Minuten</option><option value="15">15 Minuten</option><option value="30" selected>30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option><option value="90">90 Minuten</option><option value="120">120 Minuten</option><option value="240">240 Minuten</option></select><button id="classroom-publish-tasks" class="button button-outline" type="button">Lokale Aufgaben veröffentlichen</button><button id="classroom-exam-start" class="button button-primary" type="button">Prüfung starten</button><button id="classroom-exam-end" class="button button-outline" type="button" hidden>Prüfung beenden</button><button id="classroom-results-load" class="button button-outline" type="button">Ergebnisse anzeigen</button></div>
+                <div id="classroom-results" class="classroom-results" aria-live="polite"></div>
+                <p class="classroom-security-note">Die Frist und Einreichungszeit werden serverseitig geprüft und protokolliert. Das ersetzt keine beaufsichtigte Prüfungsumgebung und verhindert weder externe Hilfsmittel noch Manipulationen am Lernenden-Gerät.</p>
+              </section>
+              <div class="module-card module-note"><strong>Lokale Übungen</strong><span>Der lokale Aufgabenpool bleibt auf diesem Gerät und kann als JSON importiert oder exportiert werden. Geteilte Kursräume verwenden getrennte, serverseitig gespeicherte Aufgaben und Einreichungen.</span></div>
+            </section>
+          </div>
+        </main>
+      </div>
+      <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+        <div class="help-dialog-heading"><div><span class="eyebrow">KURZREFERENZ</span><h2 id="help-title">ZenithMath erkunden</h2></div><button id="close-help" class="icon-button" aria-label="Hilfe schließen">×</button></div>
+        <div class="help-content">
+          <section><h3>Konstruktionen</h3><p><strong>Punkt</strong> setzt einen freien Punkt. <strong>Strecke</strong> verbindet zwei Punkte. <strong>Gerade</strong> verläuft unendlich durch zwei Punkte. <strong>Kreis</strong> braucht Mittelpunkt und Radiuspunkt. <strong>Polygon</strong> schließt sich per Doppelklick oder über den Startpunkt. <strong>Regelmäßig</strong> erstellt ein regelmäßiges Polygon aus Mittelpunkt und erstem Eckpunkt; die Seitenzahl ist von 3 bis 32 einstellbar. <strong>Mittelpunkt</strong> erzeugt einen abhängigen Punkt aus zwei Punkten. <strong>Schnittpunkt</strong> erzeugt abhängige Punkte aus zwei Geraden, einer Gerade und einem Kreis oder zwei Kreisen. <strong>Parallele</strong> und <strong>Senkrechte</strong> erzeugen abhängige Geraden durch einen Durchgangspunkt. <strong>Winkel</strong> misst den Winkel aus drei Punkten; der zweite Punkt ist der Scheitel.</p></section>
+          <section><h3>Bewegen & navigieren</h3><p>Im Auswahlmodus Punkte ziehen, auf freie Fläche ziehen zum Verschieben. Mausrad oder ± zum Zoomen. <kbd>Esc</kbd> bricht einen unfertigen Konstruktionsschritt ab.</p></section>
+          <section><h3>Tastenkürzel</h3><div class="shortcut-list"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> Befehlsleiste</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> Speichern</span><span><kbd>V</kbd> Auswahl</span><span><kbd>P</kbd> Punkt</span><span><kbd>S</kbd> Strecke</span><span><kbd>L</kbd> Gerade</span><span><kbd>C</kbd> Kreis</span><span><kbd>G</kbd> Polygon</span><span><kbd>R</kbd> Regelmäßiges Polygon</span><span><kbd>M</kbd> Mittelpunkt</span><span><kbd>I</kbd> Schnittpunkt</span><span><kbd>Q</kbd> Parallele</span><span><kbd>N</kbd> Senkrechte</span><span><kbd>A</kbd> Winkel</span><span><kbd>Ctrl</kbd> + <kbd>Z</kbd> Rückgängig</span></div></section>
+          <section><h3>Funktionen</h3><p>Terme unterstützen <code>x</code>, den Parameter <code>a</code>, Potenzen, Klammern, <code>π</code>, <code>e</code> sowie <code>sin</code>, <code>cos</code>, <code>sqrt</code>, <code>ln</code> und mehr. Winkelangaben verwenden Radiant.</p></section>
+          <section><h3>Projekte & Befehlsleiste</h3><p><kbd>Ctrl</kbd> + <kbd>K</kbd> öffnet die Befehlsleiste. Sie wechselt Module, speichert die Arbeitsfläche, exportiert ein reproduzierbares ZenithMath-Projekt oder importiert eine Projektdatei.</p></section>
+          <section><h3>Implizite Graphen</h3><p>Gib Gleichungen der Form <code>F(x,y) = G(x,y)</code> ein. ZenithMath zeichnet die Nullkontur numerisch; bis zu acht Gleichungen können gemeinsam ein- und ausgeblendet werden.</p></section>
+        </div>
+        <div class="help-dialog-footer"><span>Speichern und Teilen funktionieren ohne Konto direkt im Browser.</span><button class="button button-primary" id="help-done">Verstanden</button></div>
+      </dialog>
+      <dialog id="command-dialog" class="command-dialog" aria-labelledby="command-title">
+        <div class="command-search-row">
+          <span aria-hidden="true">⌘</span>
+          <label class="sr-only" for="command-input" id="command-title">Befehl suchen</label>
+          <input id="command-input" type="search" autocomplete="off" placeholder="Modul, Aktion oder Export suchen…" />
+          <kbd>Esc</kbd>
+        </div>
+        <div id="command-list" class="command-list" role="listbox" aria-label="Befehle"></div>
+        <div class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span><span><kbd>Enter</kbd> ausführen</span></div>
+      </dialog>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

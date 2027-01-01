@@ -1,0 +1,64 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      MATRIXPRO_BACKEND_HOST: 0.0.0.0
+      MATRIXPRO_BACKEND_PORT: 5190
+      MATRIXPRO_BACKEND_ALLOWED_ORIGINS: ${MATRIXPRO_BACKEND_ALLOWED_ORIGINS:-http://localhost:5187,http://127.0.0.1:5187}
+      MATRIXPRO_GEOLAB_STORE: /app/backend/geolab-store
+      MATRIXPRO_CLASSROOM_STORE: /app/backend/classroom-store
+      MATRIXPRO_OIDC_ISSUER: ${MATRIXPRO_OIDC_ISSUER:-}
+      MATRIXPRO_OIDC_CLIENT_ID: ${MATRIXPRO_OIDC_CLIENT_ID:-}
+      MATRIXPRO_OIDC_CLIENT_SECRET: ${MATRIXPRO_OIDC_CLIENT_SECRET:-}
+      MATRIXPRO_OIDC_REQUIRED: ${MATRIXPRO_OIDC_REQUIRED:-false}
+      MATRIXPRO_OIDC_REDIRECT_URI: ${MATRIXPRO_OIDC_REDIRECT_URI:-}
+      MATRIXPRO_OIDC_TEACHER_ROLE: ${MATRIXPRO_OIDC_TEACHER_ROLE:-geolab-teachers}
+      MATRIXPRO_CLASSROOM_FRONTEND_URL: ${MATRIXPRO_CLASSROOM_FRONTEND_URL:-http://127.0.0.1:5187/}
+      MATRIXPRO_AUDIT_LOG_PATH: /app/backend/audit/audit-log.jsonl
+    restart: unless-stopped
+    volumes:
+      - matrixpro-audit-keys:/app/backend/keys
+      - matrixpro-audit-log:/app/backend/audit
+      - matrixpro-geolab-store:/app/backend/geolab-store
+      - matrixpro-classroom-store:/app/backend/classroom-store
+    expose:
+      - "5190"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:5190/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_MATRIXPRO_BACKEND_URL: ""
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${ZENITHMATH_BIND_ADDRESS:-127.0.0.1}:${ZENITHMATH_PORT:-5187}:80"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1/ || exit 1
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  matrixpro-audit-keys:
+  matrixpro-audit-log:
+  matrixpro-geolab-store:
+  matrixpro-classroom-store:

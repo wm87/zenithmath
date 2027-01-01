@@ -1,0 +1,21 @@
+FROM node:26-alpine
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+RUN addgroup -S matrixpro && adduser -S matrixpro -G matrixpro
+COPY backend/ ./backend/
+
+RUN mkdir -p /app/backend/keys /app/backend/audit && chown -R matrixpro:matrixpro /app/backend
+USER matrixpro
+
+EXPOSE 5190
+VOLUME ["/app/backend/keys", "/app/backend/audit", "/app/backend/classroom-store"]
+
+ENV MATRIXPRO_BACKEND_HOST=0.0.0.0
+ENV MATRIXPRO_AUDIT_LOG_PATH=/app/backend/audit/audit-log.jsonl
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:5190/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "backend/start.mjs"]

@@ -1,0 +1,45 @@
+{
+  "square": {
+    "matrix": [[0, 2, 1], [1, 1, 0], [2, 0, 1]],
+    "rhs": [3, 2, 3]
+  },
+  "leastSquares": {
+    "matrix": [[1, 0, 2], [0, 1, 1], [1, 1, 0], [2, -1, 1], [1, 2, 3]],
+    "rhs": [2, 1, 3, 0, 7]
+  },
+  "rankDeficient": {
+    "matrix": [[1, 2, 3], [2, 4, 6], [3, 6, 9]],
+    "rhs": [1, 2, 3]
+  },
+  "positiveDefinite": {
+    "matrix": [[4, 1, 1], [1, 3, 0], [1, 0, 2]]
+  },
+  "sparse": {
+    "matrix": [[4, 1, 0], [1, 3, 1], [0, 1, 2]],
+    "rhs": [1, 2, 3]
+  },
+  "heat1d": {
+    "initial": [0, 1, 0],
+    "diffusivity": 1,
+    "spacing": 1,
+    "timeStep": 0.25,
+    "steps": 2
+  },
+  "milp": {
+    "objective": [0.5, 1],
+    "constraints": [[-1, -1]],
+    "bounds": [-2.3],
+    "lower": [0, 0],
+    "upper": [3, 4],
+    "integerIndices": [0]
+  },
+  "statistics": {
+    "sample": [1, 2, 4, 7, 11],
+    "hypothesizedMean": 3,
+    "confidence": 0.95,
+    "firstGroup": [12, 15, 14, 18, 16, 13],
+    "secondGroup": [20, 22, 19, 25, 24, 21],
+    "binomialTrials": 8,
+    "binomialProbability": 0.3
+  }
+}

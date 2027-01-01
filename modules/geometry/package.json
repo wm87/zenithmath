@@ -1,0 +1,62 @@
+{
+  "name": "@zenithmath/geometry",
+  "description": "Geometrie- und Analysis-Modul der ZenithMath-Plattform.",
+  "author": "ZenithMath",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5192 --strictPort",
+    "build": "vite build",
+    "build:embedded": "vite build --base=/geometry/ --outDir ../../public/geometry --emptyOutDir",
+    "test": "node --test",
+    "preview": "vite preview --host 127.0.0.1 --port 5193 --strictPort",
+    "desktop:portable": "npm run build && electron-builder --win zip",
+    "desktop:dev": "npm run build && electron .",
+    "desktop:package": "npm run build && electron-builder --win nsis",
+    "mobile:sync": "npm run build && cap sync",
+    "mobile:android": "npm run mobile:sync && cap open android",
+    "mobile:ios": "npm run mobile:sync && cap open ios"
+  },
+  "build": {
+    "appId": "org.zenithmath.workspace",
+    "productName": "ZenithMath",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs",
+      "electron/static-server.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "fflate": "^0.8.4",
+    "three": "^0.188.0",
+    "three-bvh-csg": "^0.0.19",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "electron": "^43.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}

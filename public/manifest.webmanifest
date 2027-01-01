@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "ZenithMath",
+  "short_name": "ZenithMath",
+  "description": "Mathematische Arbeitsräume für lineare Algebra, Geometrie und Analysis.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#1d4ed8",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "/zenithmath.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

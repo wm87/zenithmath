@@ -1,0 +1,19 @@
+{
+  "name": "@zenithmath/matrices",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ml-matrix": "^6.15.1"
+  },
+  "peerDependencies": {
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1"
+  }
+}
